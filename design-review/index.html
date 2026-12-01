@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Arcedo homepage design review</title>
+<meta name="description" content="Internal comparison of two Arcedo homepage design variants. Not client-facing." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Internal review tool. Self-contained: shares no CSS or JS with any variant. */
+  :root {
+    --navy: #0b1d33; --navy-2: #0e2841; --blue: #1d75b9; --blue-soft: #99c0f9; --sun: #fe9732; --sun-text: #b35a00;
+    --paper: #f5f7fa; --paper-2: #edf1f6; --white: #fff; --ink: #0b1d33; --slate: #4a5b70; --line: rgba(11,29,51,.12);
+    --ease: cubic-bezier(.16,1,.3,1); --gutter: clamp(16px, 4vw, 56px); --max: 1440px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 400 1rem/1.6 Poppins, system-ui, sans-serif; background: var(--paper); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .72rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- top bar ---------- */
+  .bar { position: sticky; top: 0; z-index: 20; background: rgba(11,29,51,.94); color: #fff; backdrop-filter: blur(14px); }
+  .bar .wrap { display: flex; align-items: center; gap: 18px; min-height: 60px; }
+  .bar b { font-weight: 600; letter-spacing: -.01em; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border: 1px solid rgba(254,151,50,.55); border-radius: 999px; color: var(--sun); }
+  .badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--sun); }
+  .bar nav { margin-left: auto; display: flex; gap: 4px; }
+  .bar nav a { padding: 8px 14px; border-radius: 999px; text-decoration: none; font-size: .9rem; font-weight: 500; color: rgba(255,255,255,.8); }
+  .bar nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+
+  /* ---------- intro ---------- */
+  .intro { background: var(--navy); color: #fff; padding: clamp(56px, 8vw, 112px) 0 clamp(48px, 6vw, 88px); }
+  .intro h1 { margin: 18px 0 0; max-width: 18ch; font-size: clamp(2.3rem, 1rem + 4.6vw, 5.2rem); line-height: 1.02; font-weight: 700; letter-spacing: -.025em; text-transform: uppercase; }
+  .intro h1 span { color: var(--sun); }
+  .intro p.lead { max-width: 60ch; margin: 24px 0 0; font-size: clamp(1.02rem, .95rem + .35vw, 1.22rem); color: rgba(255,255,255,.78); }
+  .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 48px; border-top: 1px solid rgba(255,255,255,.16); }
+  .meta div { padding: 16px 20px 0 0; }
+  .meta div + div { padding-left: 20px; border-left: 1px solid rgba(255,255,255,.12); }
+  .meta dt { color: rgba(255,255,255,.55); }
+  .meta dd { margin: 6px 0 0; font-weight: 600; }
+
+  /* ---------- section heads ---------- */
+  section.blk { padding: clamp(64px, 8vw, 120px) 0; }
+  .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; margin-bottom: 40px; }
+  .head h2 { margin: 12px 0 0; font-size: clamp(1.8rem, 1rem + 2.4vw, 3.2rem); line-height: 1.05; font-weight: 700; letter-spacing: -.02em; text-transform: uppercase; }
+  .head p { max-width: 46ch; margin: 0; color: var(--slate); }
+  .eyebrow { display: flex; align-items: center; gap: 12px; color: var(--slate); }
+  .eyebrow span { color: var(--sun-text); }
+  .eyebrow::after { content: ''; width: 32px; height: 1px; background: currentColor; opacity: .35; order: 1; }
+  .eyebrow b { order: 2; font-weight: 500; }
+
+  /* ---------- variant cards ---------- */
+  .grid3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .var { display: flex; flex-direction: column; background: var(--white); border-radius: 24px; overflow: hidden; box-shadow: 0 1px 0 var(--line), 0 30px 60px -44px rgba(11,29,51,.45); opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform 1s var(--ease); }
+  .var.in { opacity: 1; transform: none; }
+  .var:nth-child(2) { transition-delay: .1s; }
+  .shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--paper-2); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: opacity .6s var(--ease), transform 1.2s var(--ease); }
+  .var:hover .shot img.main { transform: scale(1.03); }
+  .shot .strip { position: absolute; inset: auto 12px 12px 12px; display: flex; gap: 6px; }
+  .shot .strip button { flex: 1; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: var(--navy); cursor: pointer; box-shadow: 0 8px 20px -10px rgba(0,0,0,.5); transition: border-color .3s, transform .3s var(--ease); }
+  .shot .strip button[aria-pressed="true"] { border-color: var(--sun); transform: translateY(-3px); }
+  .shot .strip img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .num { position: absolute; left: 14px; top: 14px; padding: 6px 11px; border-radius: 999px; background: rgba(11,29,51,.88); color: #fff; }
+  .body { display: flex; flex: 1; flex-direction: column; padding: 26px 26px 24px; }
+  .body .scope { color: var(--slate); }
+  .body h3 { margin: 8px 0 0; font-size: 1.5rem; line-height: 1.15; font-weight: 700; letter-spacing: -.015em; }
+  .body .file { margin-top: 4px; color: var(--slate); font-size: .86rem; }
+  .body .file code { font-family: 'IBM Plex Mono', monospace; font-size: .8rem; background: var(--paper); padding: 2px 6px; border-radius: 5px; }
+  .body h4 { margin: 22px 0 8px; color: var(--slate); }
+  .body p.phil { margin: 0; color: var(--ink); }
+  .anim { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .anim li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+  .anim li span { color: var(--sun-text); font-family: 'IBM Plex Mono', monospace; font-size: .72rem; padding-top: .2em; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+  .tags span { padding: 4px 10px; border-radius: 999px; background: var(--paper); color: var(--slate); font-size: .78rem; font-weight: 500; }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 24px; }
+
+  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent; background: var(--sun); color: var(--navy); font-weight: 600; font-size: .9rem; text-decoration: none; cursor: pointer; transition: background .3s, color .3s, border-color .3s, scale .2s; }
+  .btn:hover { background: var(--navy); color: #fff; }
+  .btn:active { scale: .97; }
+  .btn.line { background: transparent; border-color: rgba(11,29,51,.22); color: var(--ink); }
+  .btn.line:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* ---------- viewer ---------- */
+  #viewer { background: var(--navy); color: #fff; }
+  #viewer .head p { color: rgba(255,255,255,.7); }
+  #viewer .eyebrow { color: rgba(255,255,255,.6); }
+  #viewer .eyebrow span { color: var(--sun); }
+  .controls { scroll-margin-top: 76px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-bottom: 18px; }
+  .seg { position: relative; display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.08); }
+  .seg button { position: relative; z-index: 1; padding: 10px 18px; border: 0; border-radius: 999px; background: transparent; font-weight: 600; font-size: .9rem; cursor: pointer; color: rgba(255,255,255,.75); transition: color .35s; white-space: nowrap; }
+  .seg button[aria-checked="true"] { color: var(--navy); }
+  .seg .pill { position: absolute; z-index: 0; top: 4px; bottom: 4px; border-radius: 999px; background: var(--sun); transition: left .45s var(--ease), width .45s var(--ease); }
+  .seg.dev .pill { background: #fff; }
+  .seg button small { font-weight: 500; opacity: .65; margin-left: 6px; }
+  .vp { margin-left: auto; color: rgba(255,255,255,.6); }
+  .stagebox { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 18px; border-radius: 22px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+  .device { position: relative; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 40px 80px -40px rgba(0,0,0,.8); transition: width .5s var(--ease), height .5s var(--ease); }
+  .device iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; opacity: 0; visibility: hidden; transition: opacity .35s; }
+  .device iframe.on { opacity: 1; visibility: visible; }
+  .chrome { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 12px; color: rgba(255,255,255,.65); font-size: .85rem; }
+  .chrome .dots { display: flex; gap: 6px; } .chrome .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); }
+  .chrome .url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 12px; border-radius: 8px; background: rgba(255,255,255,.06); font-family: 'IBM Plex Mono', monospace; font-size: .74rem; }
+  .chrome a, .chrome button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: #fff; text-decoration: none; font-size: .82rem; cursor: pointer; }
+  .chrome a:hover, .chrome button:hover { border-color: var(--sun); color: var(--sun); }
+  .notice { display: none; position: absolute; inset: 0; z-index: 2; place-items: center; padding: 24px; background: var(--paper); color: var(--ink); text-align: center; }
+  .notice.show { display: grid; }
+  .notice code { font-family: 'IBM Plex Mono', monospace; background: var(--paper-2); padding: 3px 8px; border-radius: 6px; font-size: .85rem; }
+  .vinfo { display: grid; grid-template-columns: 1.2fr 2fr; gap: 24px; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.75); font-size: .95rem; }
+  .vinfo b { display: block; color: #fff; font-size: 1.15rem; }
+  .keys { margin-top: 14px; color: rgba(255,255,255,.45); }
+  .keys kbd { font-family: 'IBM Plex Mono', monospace; font-size: .72rem; padding: 2px 6px; border: 1px solid rgba(255,255,255,.25); border-radius: 4px; }
+
+  /* ---------- matrix ---------- */
+  .tablewrap { overflow-x: auto; border-radius: 20px; background: #fff; box-shadow: 0 1px 0 var(--line); }
+  table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .93rem; }
+  th, td { padding: 16px 20px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  thead th { background: var(--paper-2); font-weight: 600; }
+  thead th small { display: block; color: var(--slate); font-weight: 500; }
+  tbody th { width: 18%; color: var(--slate); font-weight: 500; }
+  tbody tr:last-child > * { border-bottom: 0; }
+
+  footer { padding: 40px 0 56px; color: var(--slate); font-size: .88rem; border-top: 1px solid var(--line); }
+  footer code { font-family: 'IBM Plex Mono', monospace; font-size: .8rem; background: #fff; padding: 2px 6px; border-radius: 5px; }
+  footer p { margin: 6px 0; }
+
+  @media (max-width: 1080px) { .grid3 { grid-template-columns: 1fr; max-width: 680px; } .vinfo { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .meta { grid-template-columns: 1fr 1fr; } .meta div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .bar nav { display: none; }
+    .vp { margin-left: 0; width: 100%; }
+    .seg { max-width: 100%; overflow-x: auto; }
+    .seg button { padding: 9px 13px; font-size: .84rem; }
+    .chrome .dots { display: none; }
+    .chrome .lbl, .seg button small { display: none; }
+    .seg { overflow: visible; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } .var { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <b>Arcedo</b><span class="mono" style="opacity:.6">Homepage design review</span>
+    <span class="badge mono"><i></i>Internal · not client-facing</span>
+    <nav aria-label="Review sections"><a href="#variants">Variants</a><a href="#viewer">Live comparison</a><a href="#matrix">Side by side</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="intro" aria-labelledby="t">
+    <div class="wrap">
+      <p class="mono" style="color:rgba(255,255,255,.6)">Design review · 19 November 2026</p>
+      <h1 id="t">Two directions for the <span>Arcedo homepage.</span></h1>
+      <p class="lead">Each variant is a complete, working homepage. Review the thinking and the motion below, then compare both live at the same viewport size.</p>
+      <dl class="meta">
+        <div><dt class="mono">Variants</dt><dd>2 working homepages</dd></div>
+        <div><dt class="mono">Brands</dt><dd>Arcedo Systems (01, HTML) · Arcedo Group (02, React)</dd></div>
+        <div><dt class="mono">Shared palette</dt><dd>Blue #1D75B9 · Orange #FE9732</dd></div>
+        <div><dt class="mono">Screenshots</dt><dd>1440 × 900, desktop</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="blk" id="variants" aria-labelledby="vh">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="eyebrow mono"><span>01</span><b>The variants</b></p><h2 id="vh">What each direction stands for</h2></div>
+        <p>Tap the thumbnails under each screenshot to see more of the page. The descriptions come from each variant's own code.</p>
+      </div>
+      <div class="grid3" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="blk" id="viewer" aria-labelledby="lh">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="eyebrow mono"><span>02</span><b>Live comparison</b></p><h2 id="lh">Same viewport, two variants</h2></div>
+        <p>Each variant runs live in its own frame and keeps its scroll position while you switch, so you can compare them section by section.</p>
+      </div>
+
+      <div class="controls">
+        <div class="seg" role="radiogroup" aria-label="Variant" id="segVar"><span class="pill" aria-hidden="true"></span></div>
+        <div class="seg dev" role="radiogroup" aria-label="Viewport size" id="segDev"><span class="pill" aria-hidden="true"></span></div>
+        <span class="vp mono" id="vpLabel" aria-live="polite"></span>
+      </div>
+
+      <div class="stagebox">
+        <div class="chrome">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="url" id="url"></span>
+          <button type="button" id="reload" aria-label="Reload this variant">Reload</button>
+          <a id="openTab" target="_blank" rel="noopener"><span class="lbl">Open in new tab</span> ↗<span class="sr"> (opens this variant in a new tab)</span></a>
+        </div>
+        <div class="device" id="device">
+          <div class="notice" id="notice" role="status"></div>
+        </div>
+      </div>
+      <div class="vinfo" id="vinfo" aria-live="polite"></div>
+      <p class="keys mono">Shortcuts: <kbd>1</kbd> <kbd>2</kbd> switch variant · <kbd>D</kbd> <kbd>L</kbd> <kbd>T</kbd> <kbd>M</kbd> switch viewport</p>
+    </div>
+  </section>
+
+  <section class="blk" id="matrix" aria-labelledby="mh">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="eyebrow mono"><span>03</span><b>Side by side</b></p><h2 id="mh">How the variants differ</h2></div>
+        <p>What separates the two directions, at a glance.</p>
+      </div>
+      <div class="tablewrap"><table id="tbl"></table></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>How to run.</b> Variant 01 (HTML) is a static file in the project folder. Variant 02 (React) needs <code>npm run preview</code> in <code>arcedo-group/</code> (port 4173). To serve this page at <code>/design-review</code>, run <code>node tools/review-server.mjs</code> and open <code>http://localhost:4300/design-review</code>. It also works opened straight from disk.</p>
+    <p>This page is not linked from either variant and is marked noindex. Neither variant was changed to build it.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search);
+  const V3_URL = qs.get('v3') || 'http://localhost:4173/';
+
+  /* ---------- the three variants (content verified against each variant's code) ---------- */
+  const VARIANTS = [
+    {
+      id: 'v02', n: '01', name: 'HTML site · Systems Editorial', scope: 'Arcedo Systems · static HTML',
+      file: 'index.html + assets/', url: '../index.html', shot: 'shots/v02',
+      phil: 'Engineering precision, presented editorially. A light paper page with large confident type, a photo set inside the headline, and a live instrument: today’s sun path over Hyderabad, calculated in the browser. Real data instead of decoration, then a cinematic photo stage that opens up as you scroll.',
+      anim: ['Preloader, then the headline rises word by word', 'Photo chip opens inside the headline', 'Live sun-path chart: the sun travels today’s real arc', 'Framed photo stage expands to full bleed on scroll', 'Statement text lights up word by word as you read', 'Pinned offerings sequence, with magnetic buttons and card tilt'],
+      tags: ['Static HTML / CSS / JS', 'Lenis smooth scroll', 'NOAA solar equations', 'Reduced-motion aware'],
+      motion: 'Rich, scroll-linked, hand-built', threeD: 'None (2D/SVG)', hero: 'Light editorial headline + live sun-path chart', best: 'A distinctive Arcedo Systems site',
+    },
+    {
+      id: 'v03', n: '02', name: 'React site · Group Ecosystem', scope: 'Arcedo Group · React + 3D',
+      file: 'arcedo-group/ (React)', url: V3_URL, shot: 'shots/v03',
+      phil: 'The Energy Continuum. One connected ecosystem across six companies (generate, store, move, recover), told through real-time 3D. A cinematic blue-hour hero leads into a pinned model landscape where the camera visits each business, backed by real project photography, credentials and a global footprint.',
+      anim: ['3D hero: camera moves in on load, tilts with scroll', 'Pinned 3D ecosystem: camera tours six company zones', 'Orange energy pulse flowing through the landscape', 'Stats count up over a drifting perspective grid', 'Stacked project cards with masked image reveals', 'Interactive globe fly-to and credential rows sliding in opposite directions'],
+      tags: ['React + TypeScript', 'Three.js / R3F', 'GSAP ScrollTrigger', 'Lenis', 'Tailwind'],
+      motion: 'Cinematic, 3D + scroll choreography', threeD: '3 live scenes (hero, ecosystem, globe)', hero: 'Real-time 3D solar landscape at dusk', best: 'A flagship group-level brand site',
+    },
+  ];
+  const DEVICES = [
+    { id: 'd', key: 'D', label: 'Desktop', w: 1440, h: 900 },
+    { id: 'l', key: 'L', label: 'Laptop', w: 1280, h: 800 },
+    { id: 't', key: 'T', label: 'Tablet', w: 768, h: 1024 },
+    { id: 'm', key: 'M', label: 'Mobile', w: 390, h: 844 },
+  ];
+  const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" stroke="currentColor" stroke-width="1.6"/></svg>';
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- cards ---------- */
+  const cards = document.getElementById('cards');
+  cards.innerHTML = VARIANTS.map((v) => `
+    <article class="var" aria-labelledby="${v.id}-t">
+      <div class="shot">
+        <img class="main" src="${v.shot}-hero.webp" alt="${esc(v.name)}: homepage at 1440 × 900" loading="lazy" />
+        <span class="num mono">Variant ${v.n}</span>
+        <div class="strip" role="group" aria-label="More screenshots of ${esc(v.name)}">
+          ${['hero', 'f1', 'f2', 'f3', 'f4'].map((f, i) => `<button type="button" aria-pressed="${i === 0}" data-src="${v.shot}-${f}.webp" aria-label="Screenshot ${i + 1}"><img src="${v.shot}-${f}.webp" alt="" loading="lazy" /></button>`).join('')}
+        </div>
+      </div>
+      <div class="body">
+        <p class="scope mono">${esc(v.scope)}</p>
+        <h3 id="${v.id}-t">${esc(v.name)}</h3>
+        <p class="file">Source: <code>${esc(v.file)}</code></p>
+        <h4 class="mono">Design philosophy</h4>
+        <p class="phil">${esc(v.phil)}</p>
+        <h4 class="mono">Signature animations</h4>
+        <ul class="anim">${v.anim.map((a, i) => `<li><span>0${i + 1}</span>${esc(a)}</li>`).join('')}</ul>
+        <div class="tags">${v.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+        <div class="acts">
+          <a class="btn" href="${v.url}" target="_blank" rel="noopener">Open live preview ${arrow}</a>
+          <a class="btn line" href="#viewer" data-compare="${v.id}">Compare live</a>
+        </div>
+      </div>
+    </article>`).join('');
+  cards.addEventListener('click', (e) => {
+    const b = e.target.closest('.strip button');
+    if (b) {
+      const card = b.closest('.var');
+      card.querySelector('img.main').src = b.dataset.src;
+      card.querySelectorAll('.strip button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    }
+    const c = e.target.closest('[data-compare]');
+    if (c) { e.preventDefault(); setVariant(c.dataset.compare); document.querySelector('#viewer .controls').scrollIntoView({ block: 'start',  behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  });
+  const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .12 });
+  cards.querySelectorAll('.var').forEach((c) => io.observe(c));
+
+  /* ---------- matrix ---------- */
+  const rows = [['Brand scope', (v) => v.scope], ['Hero', (v) => v.hero], ['Motion', (v) => v.motion], ['3D', (v) => v.threeD], ['Built with', (v) => v.tags.join(' · ')], ['Best for', (v) => v.best]];
+  document.getElementById('tbl').innerHTML =
+    `<thead><tr><th scope="col"><span class="sr">Attribute</span></th>${VARIANTS.map((v) => `<th scope="col">${v.n} · ${esc(v.name)}<small>${esc(v.file)}</small></th>`).join('')}</tr></thead>` +
+    `<tbody>${rows.map(([k, f]) => `<tr><th scope="row">${k}</th>${VARIANTS.map((v) => `<td>${esc(f(v))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+  /* ---------- live viewer ---------- */
+  const device = document.getElementById('device'), stagebox = device.parentElement;
+  const frames = {};
+  let cur = VARIANTS[0], dev = DEVICES[0];
+
+  function seg(el, items, label, onPick, isOn) {
+    items.forEach((it) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = it.id;
+      b.innerHTML = label(it);
+      b.addEventListener('click', () => onPick(it.id));
+      el.appendChild(b);
+    });
+    el.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      const bs = [...el.querySelectorAll('button')], i = bs.findIndex((b) => b.getAttribute('aria-checked') === 'true');
+      const n = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]; n.click(); n.focus(); e.preventDefault();
+    });
+    return () => {
+      const bs = [...el.querySelectorAll('button')];
+      bs.forEach((b) => { const on = isOn(b.dataset.id); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+      const a = bs.find((b) => b.getAttribute('aria-checked') === 'true'), pill = el.querySelector('.pill');
+      if (a) { pill.style.left = a.offsetLeft + 'px'; pill.style.width = a.offsetWidth + 'px'; }
+    };
+  }
+  const syncVar = seg(document.getElementById('segVar'), VARIANTS, (v) => `${v.n}<small>${v.name}</small>`, (id) => setVariant(id), (id) => id === cur.id);
+  const syncDev = seg(document.getElementById('segDev'), DEVICES, (d) => d.label, (id) => setDevice(id), (id) => id === dev.id);
+
+  function frameFor(v) {
+    if (frames[v.id]) return frames[v.id];
+    const f = document.createElement('iframe');
+    f.title = `Variant ${v.n}: ${v.name}, live preview`;
+    f.src = v.url; f.loading = 'eager';
+    device.appendChild(f);
+    frames[v.id] = f;
+    return f;
+  }
+
+  function layout() {
+    const avail = stagebox.clientWidth - 36;
+    const maxH = Math.max(380, window.innerHeight - 190);
+    const s = Math.min(1, avail / dev.w, maxH / dev.h);
+    device.style.width = Math.round(dev.w * s) + 'px';
+    device.style.height = Math.round(dev.h * s) + 'px';
+    Object.values(frames).forEach((f) => { f.style.width = dev.w + 'px'; f.style.height = dev.h + 'px'; f.style.transform = `scale(${s})`; });
+    document.getElementById('vpLabel').textContent = `${dev.label} · ${dev.w} × ${dev.h} · shown at ${Math.round(s * 100)}%`;
+    syncVar(); syncDev();
+  }
+
+  async function checkV3() {
+    const n = document.getElementById('notice');
+    if (cur.id !== 'v03') { n.classList.remove('show'); return; }
+    try { await fetch(V3_URL, { mode: 'no-cors', cache: 'no-store' }); n.classList.remove('show'); }
+    catch { n.innerHTML = `<div><b>Variant 02 (React) isn’t running.</b><p>Start it with <code>npm run preview</code> inside <code>arcedo-group/</code>, then press Reload.<br/>Expected at <code>${esc(V3_URL)}</code></p></div>`; n.classList.add('show'); }
+  }
+
+  function setVariant(id) {
+    cur = VARIANTS.find((v) => v.id === id) || cur;
+    const f = frameFor(cur);
+    Object.values(frames).forEach((x) => x.classList.toggle('on', x === f));
+    document.getElementById('url').textContent = new URL(cur.url, location.href).href;
+    const open = document.getElementById('openTab'); open.href = cur.url;
+    document.getElementById('vinfo').innerHTML = `<div><span class="mono" style="color:var(--sun)">Variant ${cur.n}</span><b>${esc(cur.name)}</b>${esc(cur.scope)}</div><div>${esc(cur.phil)}</div>`;
+    layout(); checkV3();
+    try { history.replaceState(null, '', `?${new URLSearchParams({ ...Object.fromEntries(qs), v: cur.n, vp: dev.id })}#viewer`.replace(/\?#/, '#')); } catch {}
+  }
+  function setDevice(id) {
+    dev = DEVICES.find((d) => d.id === id) || dev;
+    layout();
+    try { history.replaceState(null, '', `?${new URLSearchParams({ ...Object.fromEntries(qs), v: cur.n, vp: dev.id })}${location.hash}`); } catch {}
+  }
+
+  document.getElementById('reload').addEventListener('click', () => { const f = frames[cur.id]; if (f) f.src = cur.url; checkV3(); });
+  addEventListener('resize', layout);
+  addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const v = VARIANTS.find((x) => x.n === '0' + e.key); if (v) setVariant(v.id);
+    const d = DEVICES.find((x) => x.key === e.key.toUpperCase()); if (d) setDevice(d.id);
+  });
+
+  // initial state from the URL (?v=02&vp=m), so a specific comparison can be shared
+  dev = DEVICES.find((d) => d.id === qs.get('vp')) || dev;
+  const startV = VARIANTS.find((v) => v.n === qs.get('v')) || VARIANTS[0];
+  // frames load when the viewer approaches the screen, so the overview stays fast
+  const vio = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVariant(startV.id); vio.disconnect(); } }, { rootMargin: '400px 0px' });
+  vio.observe(device);
+  layout();
+})();
+</script>
+</body>
+</html>

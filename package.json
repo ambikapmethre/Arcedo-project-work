@@ -1,0 +1,11 @@
+{
+  "name": "arcedo-workspace",
+  "private": true,
+  "description": "Shortcuts so commands work from the main folder. The React site itself lives in arcedo-group/.",
+  "scripts": {
+    "dev": "npm --prefix arcedo-group run dev",
+    "build": "npm --prefix arcedo-group run build",
+    "preview": "npm --prefix arcedo-group run preview",
+    "review": "node tools/review-server.mjs"
+  }
+}

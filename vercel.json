@@ -1,0 +1,6 @@
+{
+  "framework": "vite",
+  "installCommand": "npm --prefix arcedo-group install",
+  "buildCommand": "npm --prefix arcedo-group run build",
+  "outputDirectory": "arcedo-group/dist"
+}

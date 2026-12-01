@@ -442,7 +442,6 @@ export function EnergyEcosystem() {
                 <path d="M80 119 L88 130 L96 118" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </g>
             </svg>
-            <div className="absolute right-[var(--gutter)] top-[calc(var(--header-h)+28px)] z-[2]">{steps}</div>
           </div>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[min(66vh,58vw)]">{fanSvg}</div>
         </>

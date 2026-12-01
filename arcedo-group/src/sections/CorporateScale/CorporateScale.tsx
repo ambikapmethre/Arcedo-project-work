@@ -41,20 +41,21 @@ function shapes(split: number, seam: 'straight' | 'back' | 'fwd') {
 
 const toneClass: Record<Tone, string> = {
   photo: 'bg-navy text-white',
-  orange: 'bg-sun text-navy',
+  orange: 'bg-sun text-white',
   blue: 'bg-blue text-white',
-  light: 'bg-paper text-ink',
+  light: 'bg-blue-mid text-white', // (was near-white with dark type; every figure is now white)
 };
+const FIG_SIZE = 'clamp(2.4rem, 1.5rem + 2vw, 3.8rem)'; // one size for every figure
 
 function Figure({ t, run, reduced, delay, align = 'left' }: { t: Tile; run: boolean; reduced: boolean; delay: number; align?: 'left' | 'right' }) {
   const n = useCountUp(t.stat.value, run, 1500 + delay, reduced);
-  const suffix = t.tone === 'photo' || t.tone === 'blue' ? 'text-sun' : t.tone === 'orange' ? 'text-navy/70' : 'text-[var(--sun-text)]';
-  const muted = t.tone === 'orange' ? 'text-navy/75' : t.tone === 'light' ? 'text-ink-soft' : 'text-white/75';
+  const suffix = t.tone === 'orange' ? 'text-white/85' : 'text-sun';
+  const muted = t.tone === 'orange' ? 'text-white/90' : 'text-white/75';
   return (
     <div className={`flex h-full flex-col justify-between p-6 md:p-7 ${align === 'right' ? 'items-end text-right' : ''}`}>
       <p className={`label text-[0.62rem] ${muted}`}>{t.stat.label}</p>
       <div>
-        <p className="num font-bold leading-[0.9] tracking-[-0.035em]" style={{ fontSize: t.wide ? 'var(--t-stat)' : 'clamp(2.2rem, 1.4rem + 1.8vw, 3.4rem)' }} aria-label={`${t.stat.value}${t.stat.suffix} ${t.stat.label}`}>
+        <p className="num font-bold leading-[0.9] tracking-[-0.035em]" style={{ fontSize: FIG_SIZE }} aria-label={`${t.stat.value}${t.stat.suffix} ${t.stat.label}`}>
           <span aria-hidden="true">{n}<span className={`ml-1 text-[0.42em] font-semibold tracking-[-0.01em] ${suffix}`}>{t.stat.suffix}</span></span>
         </p>
         {t.wide && <p className={`mt-3 max-w-[34ch] text-[0.92rem] leading-snug ${muted}`}>{t.stat.context}</p>}

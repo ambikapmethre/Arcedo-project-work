@@ -12,7 +12,7 @@ import { useScrollTo } from '../../components/motion/SmoothScroll';
  * HERO · OPTION A: "Follow the sun" (the previous hero, kept for comparison)
  * A real-time utility-scale field of single-axis trackers at sunrise.
  *  load    the camera settles in low over the glass, the headline lines in, copy and buttons follow.
- *  pointer steers the sun; every tracker row turns to face it (live tilt readout, from the simulation).
+ *  pointer steers the sun; every tracker row turns to face it.
  *  scroll  pinned, one camera move: macro on a module → rows to the horizon → aerial over the plant,
  *          the sun climbs, the real figures arrive, and the view deepens into the brand blue below.
  * Phones: fewer rows, no shadows, no hold, the sun sweeps by itself. Reduced motion: one still frame.
@@ -27,7 +27,7 @@ function Figure({ s, run, reduced }: { s: (typeof stats)[number]; run: boolean; 
       <p className="num text-[clamp(1.6rem,1.1rem+1.4vw,2.6rem)] font-bold leading-none tracking-[-0.02em]" aria-label={`${s.value}${s.suffix} ${s.label}`}>
         <span aria-hidden="true">{n}<span className="ml-0.5 text-[0.55em] text-sun">{s.suffix}</span></span>
       </p>
-      <p className="label mt-2 text-[0.6rem] text-white/70">{s.label}</p>
+      <p className="mt-2 text-[0.82rem] font-medium text-white/80">{s.label.charAt(0).toUpperCase() + s.label.slice(1).toLowerCase()}</p>
     </div>
   );
 }
@@ -43,11 +43,11 @@ export function HeroA() {
   const copy = useRef<HTMLDivElement>(null);
   const figures = useRef<HTMLDivElement>(null);
   const deepen = useRef<HTMLDivElement>(null);
+  const wash = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
   const intro = useRef(reduced ? 1 : 0);
   const pointer = useRef(0);
   const [ready, setReady] = useState(false);
-  const [tilt, setTilt] = useState(0);
   const [showFigures, setShowFigures] = useState(!cinematic);
   const [viewRef, inView] = useInView<HTMLDivElement>('0px');
 
@@ -84,6 +84,7 @@ export function HeroA() {
     });
     tl.to(progress, { current: 1, duration: 1 }, 0)
       .to(copy.current, { yPercent: -22, autoAlpha: 0, duration: 0.32 }, 0.12)
+      .to(wash.current, { opacity: 0.25, duration: 0.3 }, 0.2) // the headline wash leaves with the headline (the plant reads in full light)
       .fromTo(figures.current, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.58)
       .fromTo(deepen.current, { opacity: 0 }, { opacity: 1, duration: 0.18 }, 0.84);
     return () => { tl.scrollTrigger?.kill(); tl.kill(); };
@@ -96,20 +97,20 @@ export function HeroA() {
       <div ref={viewRef} className="absolute inset-0 -z-10">
         <SceneCanvas className="scene" active={inView} mode="day" fallback={still} camera={{ position: [1.6, 3.2, 16], fov: mobile ? 58 : 42, near: 0.1, far: 6000 }}
           label="A utility-scale solar plant of single-axis trackers at sunrise; the tracker rows turn to follow the sun">
-          <SolarFieldScene progress={progress} intro={intro} pointer={pointer} onTilt={setTilt} lowTier={q.tier === 'low'} reduced={reduced} />
+          <SolarFieldScene progress={progress} intro={intro} pointer={pointer} lowTier={q.tier === 'low'} reduced={reduced} />
         </SceneCanvas>
       </div>
 
       {/* legibility: a soft floor and a left wash in the deepest brand blue */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-[5] h-[55%] bg-gradient-to-t from-navy/85 via-navy/40 to-transparent" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[5] bg-[linear-gradient(90deg,rgba(2,98,166,.72)_0%,rgba(2,98,166,.45)_32%,rgba(2,98,166,0)_58%)]" />
+      <div ref={wash} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[5] bg-[linear-gradient(90deg,rgba(2,98,166,.72)_0%,rgba(2,98,166,.45)_32%,rgba(2,98,166,0)_58%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-[5] h-36 bg-gradient-to-b from-navy/45 to-transparent" />
       {/* hand-over: the view deepens into the ecosystem section's blue (#0262A6) */}
-      <div ref={deepen} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[4] opacity-0" style={{ background: 'linear-gradient(180deg, rgba(2,98,166,.15) 0%, rgba(2,98,166,.75) 70%, #0262a6 100%)' }} />
+      <div ref={deepen} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[4] opacity-0" style={{ background: 'linear-gradient(180deg, rgba(2,98,166,0) 0%, rgba(2,98,166,0) 45%, rgba(2,98,166,.55) 78%, #0262a6 100%)' }} />
 
       <div ref={copy} className="wrap relative grid h-full grid-rows-[1fr_auto] pb-[clamp(24px,5vh,56px)] pt-[calc(var(--header-h)+24px)]">
         <div />
-        <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="grid items-end gap-10">
           <div>
             <h1 id="hero-title" className="h-display max-w-[14ch] uppercase leading-[1.02] [text-shadow:0_2px_30px_rgba(2,98,166,.45)]">
               {[<span key="a" className="text-sun">Reshaping</span>, 'energy for', 'the future.'].map((l, i) => (
@@ -124,27 +125,13 @@ export function HeroA() {
               <Button href="#projects" variant="ghost" onClick={(e) => { e.preventDefault(); scrollTo('#projects', -10); }}>Discover Our Projects</Button>
             </div>
           </div>
-
-          {/* live instrument: the trackers following the sun */}
-          <div className="rv hidden border-l-2 border-sun bg-navy/55 px-5 py-4 backdrop-blur-md lg:block" style={{ '--d': '1700ms' } as React.CSSProperties} aria-hidden="true">
-            <p className="label text-[0.6rem] text-white/65">Single-axis trackers · live</p>
-            <div className="mt-3 flex items-end justify-between gap-4">
-              <div className="relative h-14 w-24">
-                <span className="absolute bottom-0 left-1/2 h-6 w-[2px] -translate-x-1/2 bg-white/50" />
-                <span className="absolute left-1/2 top-[18px] h-[5px] w-20 -translate-x-1/2 rounded-sm bg-[linear-gradient(90deg,#0262a6,#1d75b9)] shadow-[0_0_0_1px_rgba(255,255,255,.5)] transition-transform duration-200" style={{ transform: `translateX(-50%) rotate(${tilt}deg)` }} />
-                <span className="absolute -top-1 h-3 w-3 rounded-full bg-sun shadow-[0_0_14px_4px_rgba(254,151,50,.6)] transition-[left] duration-200" style={{ left: `calc(50% + ${Math.max(-44, Math.min(44, tilt * 0.9))}px - 6px)` }} />
-              </div>
-              <p className="num text-right text-3xl font-bold leading-none">{tilt > 0 ? '+' : ''}{tilt}°<span className="label mt-1 block text-[0.55rem] font-medium text-white/60">tracker tilt</span></p>
-            </div>
-            <p className="mt-3 text-xs text-white/65">Move your pointer to steer the sun. Every row turns to face it.</p>
-          </div>
         </div>
       </div>
 
       {/* arrives with the aerial view */}
       <div ref={figures} className={`absolute inset-x-0 bottom-[clamp(24px,6vh,64px)] ${cinematic ? 'invisible' : 'hidden'}`}>
         <div className="wrap">
-          <p className="label mb-5 text-white/75"><span className="text-sun">Arcedo Group</span> · scale delivered</p>
+          <p className="mb-5 flex items-center gap-3 text-[0.95rem] font-medium text-white/85"><span aria-hidden="true" className="h-px w-10 bg-sun" />Arcedo Group · scale delivered</p>
           <div className="grid grid-cols-2 gap-6 md:grid-cols-4">{FIGURES.map((s) => <Figure key={s.label} s={s} run={showFigures} reduced={reduced} />)}</div>
         </div>
       </div>

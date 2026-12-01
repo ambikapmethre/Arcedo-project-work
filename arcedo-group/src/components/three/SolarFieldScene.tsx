@@ -29,8 +29,38 @@ const lerp3 = (a: THREE.Vector3, b: THREE.Vector3, t: number, out: THREE.Vector3
 const K = [
   [new THREE.Vector3(1.6, 2.35, 9.5), new THREE.Vector3(-0.4, 1.55, -40)],   // macro: down the first row, glass in the foreground
   [new THREE.Vector3(14, 11, 26), new THREE.Vector3(-2, 0, -38)],             // reveal: rows to the horizon
-  [new THREE.Vector3(34, 62, 52), new THREE.Vector3(0, 0, -92)],              // aerial: plant + substation + grid
+  [new THREE.Vector3(30, 27, 34), new THREE.Vector3(2, 0, -84)],              // drone: low over the rows, plant + substation + grid in haze
 ] as const;
+
+/* a small seeded random, so the forest is the same on every load */
+const rng = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+/* A tree line with depth: instanced crowns in several rows, varied size and green, softened by the haze.
+   (Replaces the single row of identical blobs.) */
+function Forest({ z, count }: { z: number; count: number }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, flatShading: true }), []);
+  const geom = useMemo(() => new THREE.IcosahedronGeometry(0.5, 1), []);
+  useEffect(() => () => { mat.dispose(); geom.dispose(); }, [mat, geom]);
+  useLayoutEffect(() => {
+    const im = ref.current; if (!im) return;
+    const r = rng(7), o = new THREE.Object3D(), c = new THREE.Color();
+    const greens = ['#4f6b45', '#5d7a4c', '#6c8657', '#47603f', '#7a8f5c', '#3f5638'];
+    for (let i = 0; i < count; i++) {
+      const band = r();                                    // 0 = front of the tree line, 1 = back
+      const x = -420 + r() * 840, zz = z - band * 70 - r() * 8;
+      const s = 5 + r() * 7 + band * 3;
+      o.position.set(x, s * 0.42, zz);
+      o.scale.set(s * (0.9 + r() * 0.4), s * (0.75 + r() * 0.5), s * (0.9 + r() * 0.4));
+      o.rotation.set(0, r() * Math.PI, 0);
+      o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+      im.setColorAt(i, c.set(greens[Math.floor(r() * greens.length)]).multiplyScalar(0.85 + r() * 0.3));
+    }
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  }, [count, z]);
+  return <instancedMesh ref={ref} args={[geom, mat, count]} frustumCulled={false} />;
+}
 
 function groundTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -48,18 +78,26 @@ function groundTexture() {
 
 /* energy streaming along a polyline (additive, pulse moving forward) */
 function EnergyTrail({ points, strength }: { points: THREE.Vector3[]; strength: React.MutableRefObject<number> }) {
-  const geom = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.05), 240, 0.11, 6, false), [points]);
-  const mat = useMemo(() => new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  // a bright core and a soft outer glow, with pulses of light travelling towards the grid
+  const curve = useMemo(() => new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.05), [points]);
+  const core = useMemo(() => new THREE.TubeGeometry(curve, 240, 0.16, 8, false), [curve]);
+  const glow = useMemo(() => new THREE.TubeGeometry(curve, 240, 0.55, 8, false), [curve]);
+  const make = (base: number, gain: number) => new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
     uniforms: { uT: { value: 0 }, uA: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `varying vec2 vUv; uniform float uT, uA;
-      void main(){ float p = fract(vUv.x * 5.0 - uT); float pulse = smoothstep(0.0,0.12,p) * (1.0 - smoothstep(0.12,0.45,p));
-        gl_FragColor = vec4(vec3(1.0,0.62,0.22) * (0.9 + pulse), (0.18 + pulse * 1.4) * uA); }`,
-  }), []);
-  useEffect(() => () => { geom.dispose(); mat.dispose(); }, [geom, mat]);
-  useFrame((_, dt) => { mat.uniforms.uT.value += dt * 0.45; mat.uniforms.uA.value = strength.current; });
-  return <mesh geometry={geom} material={mat} />;
+      void main(){ float p = fract(vUv.x * 4.0 - uT); float pulse = smoothstep(0.0,0.1,p) * (1.0 - smoothstep(0.1,0.5,p));
+        float edge = 1.0 - abs(vUv.y - 0.5) * 2.0;
+        gl_FragColor = vec4(vec3(1.0,0.64,0.24) * (1.0 + pulse), (${base.toFixed(2)} + pulse * ${gain.toFixed(2)}) * uA * mix(0.6, 1.0, edge)); }`,
+  });
+  const coreMat = useMemo(() => make(0.45, 1.6), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const glowMat = useMemo(() => make(0.05, 0.28), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { core.dispose(); glow.dispose(); coreMat.dispose(); glowMat.dispose(); }, [core, glow, coreMat, glowMat]);
+  useFrame((_, dt) => {
+    for (const mm of [coreMat, glowMat]) { mm.uniforms.uT.value += dt * 0.38; mm.uniforms.uA.value = strength.current; }
+  });
+  return (<><mesh geometry={glow} material={glowMat} /><mesh geometry={core} material={coreMat} /></>);
 }
 
 /* A high cloud deck: animated fbm on a large plane, lit warm on the sun side, darker underneath.
@@ -144,7 +182,9 @@ export function SolarFieldScene({ progress, intro, pointer, onTilt, lowTier, red
   const groundMat = useMemo(() => new THREE.MeshStandardMaterial({ map: groundTex, roughness: 1, color: '#d9d2bd' }), [groundTex]);
   const fogDawn = useMemo(() => new THREE.Color('#c7b7a4'), []), fogDay = useMemo(() => new THREE.Color('#b4c3d3'), []);
   const panelMats = useMemo(() => [m.frame, m.frame, m.panelTop, m.frame, m.frame, m.frame], [m]);
-  useEffect(() => () => { groundTex.dispose(); groundMat.dispose(); }, [groundTex, groundMat]);
+  // the service road: compacted earth a shade darker than the field (the shared light gravel read as a white strip)
+  const roadMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#857d62', roughness: 1 }), []);
+  useEffect(() => () => { groundTex.dispose(); groundMat.dispose(); roadMat.dispose(); }, [groundTex, groundMat, roadMat]);
   /* dark blue glass with highlights, not a mirror (this canvas owns its own materials) */
   useEffect(() => {
     const pm = m.panelTop as THREE.MeshPhysicalMaterial;
@@ -225,7 +265,8 @@ export function SolarFieldScene({ progress, intro, pointer, onTilt, lowTier, red
     }
     const fog = scene.fog as THREE.Fog;
     fog.color.copy(fogDawn).lerp(fogDay, Math.min(1, p * 1.2));
-    fog.near = 90 + 160 * p; fog.far = 360 + 520 * p;
+    // morning haze: the far edges of the world dissolve instead of showing
+    fog.near = 80 + 70 * p; fog.far = 330 + 210 * p;
 
     /* trackers face the sun (single-axis about z), within mechanical limits */
     const target = THREE.MathUtils.clamp(-Math.atan2(sun.x, sun.y), -0.62, 0.62); // ±35°: keeps the glass facing the camera
@@ -239,7 +280,12 @@ export function SolarFieldScene({ progress, intro, pointer, onTilt, lowTier, red
     pos.add(a.set(0, 0.9 * (1 - i), 6 * (1 - i)));             // settle in from slightly further back
     pos.x += pointer.current * 0.6 * (1 - p);                    // a little parallax while close
     const tt = state.clock.elapsedTime;                          // slow drone hover, never frozen
-    if (!reduced) { pos.y += Math.sin(tt * 0.35) * 0.12 * (1 - p * 0.5); pos.x += Math.sin(tt * 0.21) * 0.18; }
+    if (!reduced) {
+      pos.y += Math.sin(tt * 0.35) * 0.12 * (1 - p * 0.5); pos.x += Math.sin(tt * 0.21) * 0.18;
+      // at drone height: a slow orbit around the plant and a gentle lean with the pointer
+      const o = Math.max(0, p - 0.5) * 2;
+      pos.x += (Math.sin(tt * 0.12) * 6 + pointer.current * 4) * o; pos.z += Math.cos(tt * 0.12) * 3 * o;
+    }
     camera.position.lerp(pos, d);
     lookCur.lerp(b.copy(look), d);
     camera.lookAt(lookCur);
@@ -272,7 +318,7 @@ export function SolarFieldScene({ progress, intro, pointer, onTilt, lowTier, red
       <instancedMesh ref={tubes} args={[geo.cyl, m.steel, ROWS]} castShadow={!lowTier} frustumCulled={false} />
       <instancedMesh ref={posts} args={[geo.box, m.steel, postCount]} castShadow={!lowTier} frustumCulled={false} />
       {/* service road along the field edge, lined with inverter stations */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[rowX(ROWS - 1) + 9, 0.02, ROW_Z0 - len / 2 - 20]} receiveShadow material={m.gravel}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[rowX(ROWS - 1) + 9, 0.02, ROW_Z0 - len / 2 - 20]} receiveShadow material={roadMat}>
         <planeGeometry args={[6, len + 80]} />
       </mesh>
       {Array.from({ length: Math.floor(len / 28) }).map((_, k) => (
@@ -283,10 +329,8 @@ export function SolarFieldScene({ progress, intro, pointer, onTilt, lowTier, red
       <Tower position={[0, 0, -len - 70]} h={16} />
       <Tower position={[26, 0, -len - 120]} h={16} />
       <Tower position={[52, 0, -len - 170]} h={16} />
-      {/* distant tree line */}
-      {Array.from({ length: 40 }).map((_, k) => (
-        <mesh key={k} geometry={geo.sphere} material={m.tree} position={[-220 + k * 11 + (k % 3) * 3, 3, -len - 210 - (k % 4) * 6]} scale={[9 + (k % 5), 7 + (k % 3) * 2, 9]} />
-      ))}
+      {/* distant tree line with depth */}
+      <Forest z={-len - 205} count={lowTier ? 160 : 300} />
       {routes.map((pts, k) => <EnergyTrail key={k} points={pts} strength={energy} />)}
     </>
   );

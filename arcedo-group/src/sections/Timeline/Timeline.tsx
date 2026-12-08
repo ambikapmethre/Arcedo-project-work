@@ -1,336 +1,323 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { Award, Factory, Handshake, LayoutGrid, Settings, Sun, Target, TrendingUp, Zap, type LucideIcon } from 'lucide-react';
-import { RevealHeading } from '../../components/ui';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { milestones } from '../../data/content';
-import { useIsMobile, useReducedMotion } from '../../hooks';
+import { useInView, useReducedMotion } from '../../hooks';
+import { Link } from '../../router';
+import { JOURNEY, photoOf, type JourneyYear } from './journeyData';
+import { AutoToggle, Chevron, MaskText, Odometer, two, useAutoplay, useJourney, usePointerDepth, YearRail } from './journeyKit';
 
 /*
- * 05 · OUR JOURNEY (PPT V6 slides 4 + 5)
- * Desktop: the section pins and the world travels sideways. A glowing energy line rises across a
- * solar-panel floor, from pedestal to pedestal (slide 4); each pedestal carries a glass pillar card with its
- * year badge and the achievement logos (slide 5, and the slide comment "highlight key achievements, add logos").
- * When the line arrives a pedestal lights, its stem grows and the card rises in. The journey ends on the
- * 2028 podium: the next milestone, marked as a target.
- * Phones and reduced motion: a vertical rail with the same cards, revealed as they enter.
+ * OUR JOURNEY. OUR GROWTH. OUR FUTURE. (home page)
+ * Two designs under review, switched in the section (?journey=b):
+ *  A · Cinematic: each year's photograph fills the section in its natural colours, with dark gradients only where text
+ *      sits; the year, its milestone and its project (from the draft's projects table); the 13-year connector below.
+ *  Every word shown comes from Arcedo Group.html (heading, lead, milestones, projects table rows).
+ *  B · Editorial: a light, typographic layout; the year and its record on the left, the photograph framed on the right,
+ *      the same connector across the foot.
+ *  C · Growth line (?journey=c): the milestone years only, over a full-bleed photograph washed in brand blue; a large
+ *      year, its milestone and project, and a rising line of years at the foot (solid up to today, dashed to the targets).
+ * All: every year on one line, each clickable (and arrow keys); the years also move on by themselves every 5.5 s while
+ * the section is on screen (play / pause button beside the arrows; see useAutoplay); entrance reveals once in view;
+ * the year rolls, the text rises out of a mask, photographs cross-fade with a little depth. Reduced motion: all still.
  */
 
-/* icon or logo per achievement (logos cropped from slide 4; no Infosys logo, by client decision) */
-type Mark = { icon?: LucideIcon; logo?: string; flag?: 'uae'; title?: string; text?: string };
-const MARKS: Record<string, Mark> = {
-  'Company founded with a vision to build a cleaner and brighter tomorrow': { icon: LayoutGrid, title: 'Company founded', text: 'Started with a vision to build a cleaner and brighter tomorrow.' },
-  'Best Rooftop Solar EPC': { icon: Sun },
-  'Consultants of the Year, Silicon India': { logo: '/journey/silicon-india.webp' },
-  'Recognised as an Infosys Valuable Enterprise Partner': { icon: Handshake },
-  'EPC Company of the Year (Commercial)': { icon: Settings },
-  'Top Solar Contractor in India': { icon: Award },
-  'CII Certified Rooftop Solar Vendor (National)': { logo: '/empanelment/cii.webp' },
-  'BESS Excellence Award, Solar Quarter': { logo: '/journey/solar-quarter.webp' },
-  'Entered the C&I developer model': { icon: Factory },
-  'Global expansion: UAE office': { flag: 'uae' },
-  'New milestone as a solar developer': { icon: Zap },
-  '5 MWp: accelerating growth': { icon: TrendingUp },
-  'Developer portfolio target': { icon: Target },
+type Variant = 'a' | 'b' | 'c';
+const readVariant = (): Variant => {
+  const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('journey') : null;
+  return q === 'b' || q === 'c' ? q : 'a';
 };
-
-const PAST = milestones.filter((m) => m.year !== '2028');
-const GOAL = milestones.find((m) => m.year === '2028');
-
-/* track geometry (px across, % up) */
-const X0 = 96, SLOT = 336, FIN = 860;
-const nodeX = (i: number) => X0 + 230 + i * SLOT;
-const nodeB = (i: number) => 11 + i * 4.9;                 // pedestal height above the floor line, % of stage
-const FX = nodeX(PAST.length - 1) + SLOT / 2 + FIN / 2 + 30; // finale centre
-const TRACK_W = FX + FIN / 2 + 40;
-const FIN_B = 40;                                          // where the line lands on the podium, %
-
-function UaeFlag() {
-  return (
-    <svg viewBox="0 0 24 16" className="h-[15px] w-[22px] overflow-hidden rounded-[2px]" aria-hidden="true">
-      <rect width="24" height="16" fill="#fff" /><rect width="24" height="5.33" fill="#00732f" /><rect y="10.67" width="24" height="5.33" fill="#000" /><rect width="6.5" height="16" fill="#ff0000" />
-    </svg>
-  );
-}
-
-function Badge({ mark }: { mark: Mark }) {
-  const I = mark.icon;
-  return (
-    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow-[0_6px_16px_-6px_rgba(2,98,166,.5),0_0_0_3px_rgba(153,192,249,.25)]">
-      {mark.logo ? <img src={mark.logo} alt="" className="max-h-[26px] max-w-[32px] object-contain" />
-        : mark.flag ? <UaeFlag />
-        : I ? <I className="h-[20px] w-[20px] text-blue" strokeWidth={2} /> : null}
-    </span>
-  );
-}
-
-function Items({ m, on }: { m: (typeof milestones)[number]; on: boolean }) {
-  return (
-    <ul className="space-y-3">
-      {m.items.map((t, k) => {
-        const mark = MARKS[t] ?? { icon: Award };
-        return (
-          <li key={t} className="flex items-center gap-3 text-left transition-all duration-700 ease-out"
-            style={{ opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(10px)', transitionDelay: on ? `${220 + k * 110}ms` : '0ms' }}>
-            <Badge mark={mark} />
-            <span className="text-[0.92rem] leading-snug text-white/90">
-              {mark.title ? <><b className="block font-semibold text-white">{mark.title}</b><span className="mt-0.5 block text-[0.84rem] text-white/75">{mark.text}</span></> : t}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function YearPill({ year, on, future }: { year: string; on: boolean; future?: boolean }) {
-  return (
-    <span className={`num inline-block rounded-full border-2 px-5 py-1 text-[1.65rem] font-bold leading-tight tracking-[-0.02em] transition-all duration-700 ${on ? 'border-[#99c0f9] bg-[#0262a6] text-sun shadow-[0_0_0_6px_rgba(153,192,249,.14),0_0_28px_rgba(153,192,249,.45)]' : 'border-white/25 bg-[#0262a6]/70 text-white/45'} ${future ? 'border-dashed' : ''}`}>
-      {year}
-    </span>
-  );
-}
-
-/* a glowing pedestal disc (slide 4) */
-function Pedestal({ on }: { on: boolean }) {
-  return (
-    <div aria-hidden="true" className="absolute left-1/2 top-0 h-[46px] w-[150px] -translate-x-1/2 -translate-y-1/2">
-      <div className={`absolute inset-x-0 bottom-0 h-[34px] rounded-[50%] bg-[linear-gradient(180deg,#0262a6,#0262a6)] transition-shadow duration-700 ${on ? 'shadow-[0_0_0_2px_rgba(254,151,50,.85),0_10px_40px_rgba(254,151,50,.35)]' : 'shadow-[0_0_0_1px_rgba(255,255,255,.18)]'}`} />
-      <div className={`absolute inset-x-[6px] top-0 h-[34px] rounded-[50%] border-2 transition-all duration-700 ${on ? 'border-[#99c0f9] bg-[radial-gradient(ellipse,#bfe6ff_0%,#2e8fe0_45%,#0a3d72_100%)] shadow-[0_0_30px_rgba(153,192,249,.8)]' : 'border-white/20 bg-[radial-gradient(ellipse,#0262a6,#0262a6)]'}`} />
-      {on && <div className="absolute inset-x-[6px] top-0 h-[34px] rounded-[50%] border-2 border-[#99c0f9] jrn-ripple" />}
-    </div>
-  );
-}
-
-/* procedural skyline (decorative) */
-function Skyline({ seed, h, fill }: { seed: number; h: number; fill: string }) {
-  const rects = useMemo(() => {
-    let s = seed; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-    const out: { x: number; w: number; h: number }[] = [];
-    for (let x = 0; x < 3000;) { const w = 18 + r() * 46; out.push({ x, w, h: 12 + Math.pow(r(), 2.2) * h }); x += w + r() * 10; }
-    return out;
-  }, [seed, h]);
-  return (
-    <svg viewBox={`0 0 3000 ${h + 20}`} preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
-      {rects.map((b, k) => <rect key={k} x={b.x} y={h + 20 - b.h} width={b.w} height={b.h} fill={fill} />)}
-    </svg>
-  );
-}
+const TOTAL = two(JOURNEY.length);
 
 export function Timeline() {
-  const reduced = useReducedMotion();
-  const mobile = useIsMobile();
-  const horizontal = !reduced && !mobile;
-  const section = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const line = useRef<SVGPathElement>(null);
-  const glow = useRef<SVGPathElement>(null);
-  const head = useRef<HTMLDivElement>(null);
-  const city = useRef<HTMLDivElement>(null);
-  const floor = useRef<HTMLDivElement>(null);
-  const dawn = useRef<HTMLDivElement>(null);
-  const [reached, setReached] = useState(horizontal ? -1 : PAST.length);
-
-  /* the energy line: from the left edge, through every pedestal, onto the podium (viewBox y: 0 top … 1000 floor) */
-  const d = useMemo(() => {
-    const pts: [number, number][] = [[nodeX(0) - 200, 1000 - 60], ...PAST.map((_, i) => [nodeX(i), 1000 - nodeB(i) * 10] as [number, number]), [FX, 1000 - FIN_B * 10]];
-    return pts.reduce((acc, [x, y], i) => {
-      if (!i) return `M${x} ${y}`;
-      const [px, py] = pts[i - 1], mx = (x - px) / 2;
-      return `${acc} C ${px + mx} ${py} ${x - mx} ${y} ${x} ${y}`;
-    }, '');
-  }, []);
-
+  const [v, setV] = useState<Variant>(readVariant);
   useEffect(() => {
-    if (!horizontal) { setReached(PAST.length); return; }
-    const sec = section.current, tr = track.current, ln = line.current, gl = glow.current, hd = head.current;
-    if (!sec || !tr || !ln || !gl || !hd) return;
-    const len = ln.getTotalLength();
-    // path length at which the line reaches each pedestal (x is monotonic along the path)
-    const at = (x: number) => { let lo = 0, hi = len; for (let k = 0; k < 24; k++) { const mid = (lo + hi) / 2; if (ln.getPointAtLength(mid).x < x) lo = mid; else hi = mid; } return lo; };
-    const marks = [0, ...PAST.slice(1).map((_, i) => at(nodeX(i + 1))), len - 4];   // 2016 is lit from the start
-    [ln, gl].forEach((p) => { p.style.strokeDasharray = `${len} ${len}`; p.style.strokeDashoffset = `${len}`; });
-    let last = -2;
-    const draw = (p: number) => {
-      const L = p * len;
-      ln.style.strokeDashoffset = gl.style.strokeDashoffset = `${len - L}`;
-      const pt = ln.getPointAtLength(Math.max(0.01, L));
-      hd.style.transform = `translate(${pt.x}px, ${(pt.y / 1000) * tr.clientHeight}px)`;
-      const r = marks.filter((m) => m <= L + 2).length - 1;
-      if (r !== last) { last = r; setReached(r); }
-    };
-    const dist = () => Math.max(0, TRACK_W - window.innerWidth);
-    const prog = { p: 0 };
-    const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${dist() * 1.15 + window.innerHeight * 0.6}`, pin: true, scrub: 0.7, invalidateOnRefresh: true },
-    });
-    tl.to(prog, { p: 1, duration: 1, onUpdate: () => draw(prog.p) }, 0)
-      .fromTo(tr, { x: 0 }, { x: () => -dist(), duration: 1 }, 0)
-      .fromTo(city.current, { xPercent: 0 }, { xPercent: -14, duration: 1 }, 0)
-      .fromTo(floor.current, { backgroundPositionX: '0px' }, { backgroundPositionX: () => `${-dist() * 0.9}px`, duration: 1 }, 0)
-      .fromTo(dawn.current, { opacity: 0.25 }, { opacity: 1, duration: 1 }, 0)
-      .to({}, { duration: 0.18 });   // hold on the podium
-    draw(0);
-    return () => { tl.scrollTrigger?.kill(); tl.kill(); };
-  }, [horizontal]);
+    const u = new URL(window.location.href);
+    if (v !== 'a') u.searchParams.set('journey', v); else u.searchParams.delete('journey');
+    window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+  }, [v]);
+  if (v === 'c') return <Growth switcher={<Switcher v={v} set={setV} dark />} />;
+  return v === 'a' ? <Cinematic switcher={<Switcher v={v} set={setV} dark />} /> : <Editorial switcher={<Switcher v={v} set={setV} />} />;
+}
 
-  const yearNow = reached >= PAST.length ? GOAL?.year ?? '' : reached >= 0 ? PAST[reached].year : PAST[0].year;
-  const finale = reached >= PAST.length;
-
-  if (!horizontal) return <JourneyVertical reduced={reduced} />;
-
+function Switcher({ v, set, dark = false }: { v: Variant; set: (v: Variant) => void; dark?: boolean }) {
   return (
-    <section id="journey" ref={section} aria-labelledby="tl-title" className="relative h-[100svh] overflow-hidden text-white"
-      style={{ background: 'linear-gradient(180deg, #0262a6 0%, #0262a6 26%, #1d75b9 44%, #1d75b9 53.5%, #0262a6 54%, #0262a6 100%)' }}>
-      {/* dawn glow on the horizon, brightening as the story moves forward */}
-      <div ref={dawn} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[22%] h-[34%] bg-[radial-gradient(ellipse_60%_70%_at_80%_100%,rgba(254,151,50,.55),rgba(254,151,50,.12)_45%,transparent_70%)]" />
-      {/* skyline at the horizon (parallax) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[40%] h-[14%] overflow-hidden opacity-90">
-        <div ref={city} className="absolute inset-y-0 left-0 w-[170%]">
-          <div className="absolute inset-0 opacity-50"><Skyline seed={7} h={150} fill="#1d75b9" /></div>
-          <div className="absolute inset-x-0 bottom-0 h-[70%]"><Skyline seed={23} h={90} fill="#0262a6" /></div>
-        </div>
-      </div>
-      {/* solar-panel floor in perspective, sliding with the journey */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] overflow-hidden [perspective:640px]">
-        <div ref={floor} className="absolute -inset-x-[60%] bottom-0 h-[180%] origin-bottom [transform:rotateX(62deg)] [mask-image:linear-gradient(to_top,black_30%,transparent_95%)]"
-          style={{ backgroundImage: 'linear-gradient(90deg, rgba(153,192,249,.32) 2px, transparent 2px), linear-gradient(rgba(153,192,249,.32) 2px, transparent 2px), linear-gradient(180deg, #0262a6, #0262a6)', backgroundSize: '86px 58px, 86px 58px, 100% 100%' }} />
-        <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(254,151,50,.7),transparent)]" />
-      </div>
-
-      {/* year ticker (fixed in the stage) */}
-      <div aria-hidden="true" className="pointer-events-none absolute right-[var(--gutter)] top-[calc(var(--header-h)+28px)] z-20 text-right">
-        <p className="label text-[0.6rem] text-white/60">{finale ? 'Next milestone' : 'Year'}</p>
-        <p key={yearNow} className="num jrn-tick mt-1 text-[3.4rem] font-bold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,.75)]">{yearNow}</p>
-        <div className="mt-3 flex justify-end gap-1.5">
-          {[...PAST, ...(GOAL ? [GOAL] : [])].map((m, i) => (
-            <span key={m.year} className={`h-1.5 rounded-full transition-all duration-500 ${i <= reached ? 'w-6 bg-sun' : 'w-1.5 bg-white/30'}`} />
-          ))}
-        </div>
-      </div>
-
-      {/* the travelling world */}
-      <div className="absolute inset-x-0 bottom-0 top-[var(--header-h)]">
-        <div ref={track} className="relative h-full will-change-transform" style={{ width: TRACK_W }}>
-          <div className="absolute top-[clamp(20px,4vh,44px)]" style={{ left: X0 }}>
-            <RevealHeading id="tl-title" className="h2 uppercase" lines={['Our journey.', 'Our growth.', <span className="text-sun">Our future.</span>]} />
-          </div>
-
-          <svg viewBox={`0 0 ${TRACK_W} 1000`} preserveAspectRatio="none" className="absolute inset-0 h-full" style={{ width: TRACK_W }} aria-hidden="true">
-            <path d={d} fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="2" strokeDasharray="6 9" vectorEffect="non-scaling-stroke" />
-            <path ref={glow} d={d} fill="none" stroke="rgba(254,151,50,.45)" strokeWidth="12" strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ filter: 'blur(6px)' }} />
-            <path ref={line} d={d} fill="none" stroke="#fe9732" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          </svg>
-          {/* the energy head */}
-          <div ref={head} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-10">
-            <span className="absolute -left-[9px] -top-[9px] block h-[18px] w-[18px] rounded-full bg-white shadow-[0_0_0_5px_rgba(254,151,50,.55),0_0_34px_10px_rgba(254,151,50,.65)]" />
-          </div>
-
-          <ol>
-            {PAST.map((m, i) => {
-              const on = i <= reached;
-              return (
-                <li key={m.year} className="absolute" style={{ left: nodeX(i), bottom: `${nodeB(i)}%` }}>
-                  <Pedestal on={on} />
-                  {/* stem */}
-                  <span aria-hidden="true" className="absolute bottom-[10px] left-0 block h-[58px] w-[2px] -translate-x-1/2 origin-bottom bg-[linear-gradient(to_top,#99c0f9,rgba(153,192,249,.1))] transition-transform duration-700 ease-out" style={{ transform: `translateX(-50%) scaleY(${on ? 1 : 0})` }} />
-                  {/* pillar card */}
-                  <div className="absolute bottom-[68px] left-0 w-[284px] -translate-x-1/2">
-                    <div className="relative rounded-[22px] border border-white/15 bg-[linear-gradient(180deg,rgba(2,98,166,.82),rgba(2,98,166,.42))] px-5 pb-6 pt-10 shadow-[0_30px_60px_-30px_rgba(2,98,166,.6)] backdrop-blur-[6px] transition-all duration-700 ease-out"
-                      style={{ opacity: on ? 1 : 0.28, transform: on ? 'none' : 'translateY(26px) scale(.97)' }}>
-                      <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap"><YearPill year={m.year} on={on} future={m.future} /></div>
-                      {m.future && <p className="label mb-3 text-center text-[0.58rem] text-sun">Target · in progress</p>}
-                      <Items m={m} on={on} />
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-
-          {GOAL && <Finale on={finale} />}
-        </div>
-      </div>
-    </section>
+    <div role="radiogroup" aria-label="Design option" className={`relative z-30 mx-auto flex w-max gap-1 rounded-full p-1 text-[0.72rem] font-semibold uppercase tracking-[0.14em] ${dark ? 'bg-black/30 ring-1 ring-white/20 backdrop-blur-md' : 'bg-white shadow-[0_10px_30px_-14px_rgba(2,98,166,.5)] ring-1 ring-blue/10'}`}>
+      {(['a', 'b', 'c'] as const).map((k) => (
+        <button key={k} type="button" role="radio" aria-checked={v === k} onClick={() => set(k)}
+          className={`rounded-full px-4 py-1.5 transition-colors ${v === k ? 'bg-[linear-gradient(135deg,#FE9732,#EF9033)] text-white' : dark ? 'text-white/80 hover:text-white' : 'text-blue-deep hover:text-sun-deep'}`}>
+          Option {k.toUpperCase()}
+        </button>
+      ))}
+    </div>
   );
 }
 
-/* the 2028 podium (slides 4 + 5) */
-function Finale({ on }: { on: boolean }) {
+function Heading({ dark }: { dark: boolean }) {
   return (
-    <div className="absolute inset-y-0 text-center" style={{ left: FX - FIN / 2, width: FIN }}>
-      {/* anchor = where the energy line lands (centre of the top ring) */}
-      <div className="absolute left-1/2" style={{ bottom: `${FIN_B}%` }}>
-        {/* podium rings, largest at the back */}
-        {[{ w: 600, h: 80, t: 14, c: '#0262a6' }, { w: 460, h: 62, t: -4, c: '#0b79bf' }, { w: 320, h: 44, t: -22, c: '#1d75b9' }].map((r, k) => (
-          <div key={r.w} aria-hidden="true" className={`absolute -translate-x-1/2 rounded-[50%] border-2 transition-all duration-1000 ${on ? 'border-[#fe9732] shadow-[0_0_40px_rgba(254,151,50,.45)]' : 'border-white/15'}`}
-            style={{ width: r.w, height: r.h, top: r.t, background: `linear-gradient(180deg, ${r.c}, #0262a6)`, transitionDelay: `${k * 120}ms` }} />
-        ))}
-        <div aria-hidden="true" className={`absolute -translate-x-1/2 rounded-[50%] transition-opacity duration-1000 ${on ? 'opacity-100' : 'opacity-0'}`} style={{ width: 260, height: 34, top: -17, background: 'radial-gradient(ellipse, rgba(254,151,50,.95), rgba(254,151,50,.35) 55%, transparent 75%)' }} />
-        {/* the milestone */}
-        <div className="absolute bottom-[36px] flex w-[760px] -translate-x-1/2 flex-col items-center transition-all duration-1000 ease-out" style={{ opacity: on ? 1 : 0.22, transform: `translateX(-50%) ${on ? '' : 'translateY(30px) scale(.94)'}` }}>
-          <p className="label text-[0.72rem] text-sun">Our next milestone</p>
-          <p className="mt-2 text-[1.35rem] font-medium">Developer portfolio</p>
-          <p className={`num jrn-gold mt-1 font-extrabold leading-[0.9] tracking-[-0.05em] ${on ? 'jrn-gold-on' : ''}`} style={{ fontSize: 'clamp(6rem, 3rem + 6.5vw, 10rem)' }}>{GOAL!.year}</p>
-          <p className="label mt-3 rounded-full border border-sun/60 px-3 py-1 text-[0.58rem] text-sun">Target · not yet achieved</p>
-        </div>
-        {/* the ambition, on the podium base */}
-        <p className="absolute top-[112px] flex -translate-x-1/2 items-center gap-4 whitespace-nowrap rounded-full border border-white/25 bg-[#0262a6]/85 px-6 py-3 text-[0.95rem] font-semibold shadow-[0_20px_40px_-20px_rgba(2,98,166,.7)] backdrop-blur transition-opacity duration-700" style={{ opacity: on ? 1 : 0.3, transitionDelay: on ? '350ms' : '0ms' }}>
-          <span>IPO ambition: public listing in India</span><span aria-hidden="true" className="h-5 w-px bg-white/30" /><span>100 MWp developer portfolio</span>
-        </p>
-        {on && <div aria-hidden="true" className="pointer-events-none absolute">{Array.from({ length: 14 }).map((_, k) => <span key={k} className="jrn-spark" style={{ left: -150 + ((k * 47) % 300), top: -10, animationDelay: `${(k * 0.29) % 3}s` }} />)}</div>}
+    <>
+      <p aria-hidden="true" className={`jr-up mb-5 flex items-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.26em] ${dark ? 'text-white/70' : 'text-ink-soft'}`}>
+        <span className="num text-sun">2016</span><span className="h-px w-10 bg-[linear-gradient(90deg,#FE9732,rgba(153,192,249,.6))]" /><span className="num">2028</span>
+      </p>
+      <h2 id="tl-title" className={`font-bold uppercase leading-[1.02] tracking-[-0.025em] ${dark ? 'text-white' : 'text-blue-deep'}`}>
+        <span className="block overflow-hidden pb-[0.06em]">
+          <span className="jr-line-in block" style={{ '--l': 0 } as React.CSSProperties}>Our <span className="text-sun">journey</span></span>
+        </span>
+      </h2>
+    </>
+  );
+}
+
+function Arrows({ j, dark }: { j: ReturnType<typeof useJourney>; dark: boolean }) {
+  const auto = useAutoplay(j.root, JOURNEY.length, j.active, j.go, j.inView, j.reduced);
+  return (
+    <div className="flex items-center gap-5">
+      <span aria-hidden="true" className={`num flex items-baseline gap-1.5 font-semibold ${dark ? 'text-white/55' : 'text-ink-soft'}`}>
+        <span className={`relative block h-[1.5rem] overflow-hidden text-[1.5rem] leading-none ${dark ? 'text-white' : 'text-blue-deep'}`}><span key={j.active} className="jr-count block">{two(j.active + 1)}</span></span>
+        <span className="text-[0.82rem]">/ {TOTAL}</span>
+      </span>
+      <div className="flex gap-2">
+        <AutoToggle a={auto} k={j.active} dark={dark} />
+        <button type="button" aria-label="Previous year" disabled={j.active === 0} onClick={() => j.go(j.active - 1)} className={`jr-btn ${dark ? 'jr-btn--dark' : 'jr-btn--light'}`}><Chevron dir={-1} /></button>
+        <button type="button" aria-label="Next year" disabled={j.active === JOURNEY.length - 1} onClick={() => j.go(j.active + 1)} className={`jr-btn ${dark ? 'jr-btn--dark' : 'jr-btn--light'}`}><Chevron dir={1} /></button>
       </div>
     </div>
   );
 }
 
-/* phones and reduced motion: a vertical rail */
-function JourneyVertical({ reduced }: { reduced: boolean }) {
-  const list = useRef<HTMLOListElement>(null);
-  const rail = useRef<HTMLSpanElement>(null);
-  const [seen, setSeen] = useState<Set<number>>(() => new Set(reduced ? milestones.map((_, i) => i) : []));
-
-  useEffect(() => {
-    const el = list.current;
-    if (!el || reduced) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { const i = Number((e.target as HTMLElement).dataset.i); setSeen((s) => new Set(s).add(i)); }
-    }), { rootMargin: '0px 0px -18% 0px' });
-    el.querySelectorAll('[data-i]').forEach((n) => io.observe(n));
-    const t = gsap.fromTo(rail.current, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 75%', end: 'bottom 70%', scrub: true } });
-    return () => { io.disconnect(); t.scrollTrigger?.kill(); t.kill(); };
-  }, [reduced]);
-
-  const all = milestones;
+/* one row of the draft's projects table, as written: capacity and type, client, location, year */
+function Spot({ y, dark }: { y: JourneyYear; dark: boolean }) {
+  const s = y.spotlight;
+  if (!s) return null;
   return (
-    <section id="journey" aria-labelledby="tl-title" className="relative overflow-hidden py-[clamp(88px,11vw,160px)] text-white" style={{ background: 'linear-gradient(180deg, #0262a6 0%, #0262a6 60%, #0b79bf 100%)' }}>
-      <div className="wrap">
-        <RevealHeading id="tl-title" className="h2 uppercase" lines={['Our journey.', 'Our growth.', <span className="text-sun">Our future.</span>]} />
-        <ol ref={list} className="relative mt-14 pl-9">
-          <span aria-hidden="true" className="absolute bottom-0 left-[11px] top-0 w-[2px] bg-white/15" />
-          <span ref={rail} aria-hidden="true" className="absolute bottom-0 left-[11px] top-0 w-[2px] origin-top bg-[linear-gradient(#fe9732,#fe9732)] shadow-[0_0_12px_rgba(254,151,50,.7)]" />
-          {all.map((m, i) => {
-            const on = seen.has(i), goal = m.year === '2028';
-            return (
-              <li key={m.year} data-i={i} className="relative pb-9 last:pb-0">
-                <span aria-hidden="true" className={`absolute -left-[33px] top-4 block h-[18px] w-[18px] rounded-full border-2 transition-all duration-500 ${on ? 'border-[#fe9732] bg-sun shadow-[0_0_0_6px_rgba(254,151,50,.2)]' : 'border-white/30 bg-[#0262a6]'}`} />
-                <div className={`rounded-[20px] border p-5 transition-all duration-700 ease-out ${goal ? 'border-sun/50 bg-[linear-gradient(160deg,rgba(254,151,50,.18),rgba(2,98,166,.6))]' : 'border-white/15 bg-[rgba(2,98,166,.6)]'}`}
-                  style={{ opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(24px)' }}>
-                  <div className="flex flex-wrap items-center gap-3">
-                    {goal ? <p className="num jrn-gold jrn-gold-on text-[3.2rem] font-extrabold leading-none tracking-[-0.04em]">{m.year}</p> : <YearPill year={m.year} on future={m.future} />}
-                    {m.future && <span className="label rounded-full border border-sun/60 px-2.5 py-1 text-[0.56rem] text-sun">{goal ? 'Target · not yet achieved' : 'Target · in progress'}</span>}
-                  </div>
-                  {goal && <p className="label mt-3 text-[0.62rem] text-sun">Our next milestone · Developer portfolio</p>}
-                  <div className="mt-4">
-                    {goal ? <ul className="space-y-1.5 text-[0.95rem] text-white/90">{m.items.map((t) => <li key={t}>{t}</li>)}</ul> : <Items m={m} on={on} />}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+    <div key={`s${y.year}`} className={`jr-fade-in relative ${dark ? 'rounded-[18px] bg-black/35 p-5 pl-6 ring-1 ring-white/15 backdrop-blur-xl' : 'border-l-2 border-sun pl-5'}`}>
+      {dark && <span aria-hidden="true" className="absolute inset-y-5 left-0 w-[2px] rounded-full bg-sun" />}
+      <p className={`text-[1.02rem] font-semibold leading-snug ${dark ? 'text-white' : 'text-blue-deep'}`}>{s.what}</p>
+      <p className={`mt-1.5 text-[0.86rem] font-medium ${dark ? 'text-white/85' : 'text-blue-deep/85'}`}>{s.client}</p>
+      <p className={`mt-1 text-[0.8rem] ${dark ? 'text-white/60' : 'text-ink-soft'}`}>{s.location}<span aria-hidden="true" className="mx-2 text-sun">·</span>{s.year}</p>
+    </div>
+  );
+}
+
+/* ═════════════════════════════ A · CINEMATIC ═════════════════════════════ */
+function Cinematic({ switcher }: { switcher: React.ReactNode }) {
+  const j = useJourney();
+  const { y, active, prev, root, entered, reduced } = j;
+  usePointerDepth(root, reduced);
+  return (
+    <section id="journey" ref={root} aria-labelledby="tl-title" data-in={entered || undefined}
+      className="jr jr-a relative isolate flex min-h-[clamp(720px,calc(100vh-76px),920px)] flex-col overflow-hidden bg-[#0262A6] text-white">
+      {/* the photographs, natural colour */}
+      <div aria-hidden="true" className="jr-par absolute -inset-[2.5%] -z-20">
+        {JOURNEY.map((yy, i) => (
+          <img key={yy.year} src={photoOf(yy).src} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async"
+            className={`jr-photo absolute inset-0 h-full w-full object-cover ${i === active ? 'is-on' : i === prev ? 'is-prev' : ''}`} />
+        ))}
+      </div>
+      {/* dark gradients only where text sits */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,0,0,.66)_0%,rgba(0,0,0,.42)_32%,rgba(0,0,0,.08)_60%,rgba(0,0,0,0)_75%)] max-lg:bg-[linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35)_50%,rgba(0,0,0,.6))]" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-[42%] bg-[linear-gradient(0deg,rgba(0,0,0,.82)_0%,rgba(0,0,0,.45)_45%,rgba(0,0,0,0))]" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-40 bg-[linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0))]" />
+
+      <div className="wrap relative flex flex-1 flex-col pb-[clamp(20px,2.4vw,34px)] pt-6">
+        {switcher}
+        <div className="mt-[clamp(20px,3vw,44px)] flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <div className="text-[clamp(2.2rem,1.3rem+2.6vw,3.9rem)]"><Heading dark /></div>
+            <p className="jr-up mt-4 max-w-[46ch] text-[clamp(0.98rem,0.9rem+0.3vw,1.12rem)] leading-relaxed text-white/85">From one engineering team in Hyderabad to a clean energy group working across five countries.</p>
+          </div>
+          <div className="jr-up"><Arrows j={j} dark /></div>
+        </div>
+
+        <div className="mt-[clamp(28px,5vh,64px)] grid flex-1 items-end gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          {/* the chosen year */}
+          <div className="jr-story max-w-[640px] self-center" aria-live="polite">
+            <Odometer value={y.year} className={`num mt-4 font-bold tracking-[-0.045em] [font-size:clamp(3.6rem,2.4rem+3.4vw,6.2rem)] ${y.state === 'next' ? 'text-sun' : 'text-white'}`} />
+            <span aria-hidden="true" key={`r${y.year}`} className="jr-rule mt-4 block h-[2px] w-12 bg-sun" />
+            <p key={y.year} className="mt-4 max-w-[30ch] text-[clamp(1.2rem,0.95rem+0.85vw,1.85rem)] font-medium leading-[1.25] tracking-[-0.01em]">
+              <MaskText text={y.headline ?? ''} />
+            </p>
+            <Link to="/know-us/" className="group mt-7 inline-flex items-center gap-3 text-[0.92rem] font-semibold text-white">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-sun text-white transition-transform duration-500 group-hover:translate-x-1"><Chevron dir={1} /></span>
+              <span className="link-u">Read our story</span>
+            </Link>
+          </div>
+          {/* the spotlight and what the photograph shows */}
+          <div className="jr-up flex flex-col gap-3 self-end max-lg:max-w-[420px]">
+            <Spot y={y} dark />
+          </div>
+        </div>
+
+        <div className="jr-up mt-[clamp(20px,3vh,36px)]"><YearRail j={j} tone="dark" /></div>
       </div>
     </section>
   );
 }
 
+/* ═════════════════════════════ B · EDITORIAL ═════════════════════════════ */
+function Editorial({ switcher }: { switcher: React.ReactNode }) {
+  const j = useJourney();
+  const { y, active, prev, dir, root, entered, reduced } = j;
+  usePointerDepth(root, reduced);
+  return (
+    <section id="journey" ref={root} aria-labelledby="tl-title" data-in={entered || undefined} data-dir={dir > 0 ? 'f' : 'b'}
+      className="jr jr-b relative isolate overflow-hidden bg-white text-blue-deep">
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-[46%] bg-[linear-gradient(180deg,#ffffff,#F3F8FD)]" />
+      <div className="wrap relative pb-[clamp(24px,2.6vw,40px)] pt-6">
+        {switcher}
+        {/* heading row */}
+        <div className="mt-[clamp(24px,3vw,44px)] grid items-end gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-[clamp(28px,4vw,72px)]">
+          <div className="text-[clamp(2.4rem,1.4rem+2.8vw,4.2rem)]"><Heading dark={false} /></div>
+          <div className="jr-up flex flex-wrap items-end justify-between gap-5">
+            <p className="max-w-[40ch] text-[clamp(0.98rem,0.9rem+0.3vw,1.12rem)] leading-relaxed text-ink-soft">From one engineering team in Hyderabad to a clean energy group working across five countries.</p>
+            <Arrows j={j} dark={false} />
+          </div>
+        </div>
+
+        <div className="mt-[clamp(24px,3vw,44px)] grid gap-[clamp(28px,4vw,72px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          {/* left: the record */}
+          <div className="jr-story border-t border-blue/15 pt-6" aria-live="polite">
+            <div className="mt-3 flex items-end gap-4">
+              <Odometer value={y.year} className={`num font-bold tracking-[-0.05em] [font-size:clamp(3.6rem,2.3rem+3.4vw,6rem)] ${y.state === 'next' ? 'text-sun' : 'text-blue-deep'}`} />
+            </div>
+            <span aria-hidden="true" key={`r${y.year}`} className="jr-rule mt-4 block h-[2px] w-12 bg-sun" />
+            <p key={y.year} className="mt-4 max-w-[32ch] text-[clamp(1.12rem,0.95rem+0.65vw,1.55rem)] font-medium leading-[1.3] tracking-[-0.01em]">
+              <MaskText text={y.headline ?? ''} />
+            </p>
+            <div className="mt-6"><Spot y={y} dark={false} /></div>
+          </div>
+
+          {/* right: the photograph, framed */}
+          <figure className="jr-up relative m-0 aspect-[16/10] overflow-hidden rounded-[26px] bg-blue-mist shadow-[0_50px_90px_-50px_rgba(2,98,166,.55)] lg:aspect-auto lg:h-[clamp(340px,44vh,470px)]">
+            <div aria-hidden="true" className="jr-par absolute -inset-[3%]">
+              {JOURNEY.map((yy, i) => (
+                <img key={yy.year} src={photoOf(yy).src} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async"
+                  className={`jr-photo absolute inset-0 h-full w-full object-cover ${i === active ? 'is-on is-wipe' : i === prev ? 'is-prev' : ''}`} />
+              ))}
+            </div>
+            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,0))]" />
+            <span aria-hidden="true" className="num absolute left-6 top-5 text-[0.78rem] font-semibold tracking-[0.2em] text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">{two(active + 1)} — {TOTAL}</span>
+          </figure>
+        </div>
+
+        <div className="jr-up mt-[clamp(28px,3.5vw,52px)]"><YearRail j={j} tone="light" /></div>
+      </div>
+    </section>
+  );
+}
+
+/* ═════════════════════════════ C · GROWTH LINE ═════════════════════════════ */
+/* the milestone years only (as in the draft's home journey), each with its photograph and any project of that year */
+const STOPS = milestones.map((m) => {
+  const j = JOURNEY.find((x) => x.year === m.year)!;
+  const [lead, rest] = m.items[0].includes(': ') ? m.items[0].split(': ') : [null, m.items[0]];
+  return { year: m.year, future: !!m.future, title: lead ?? m.items[0], point: lead ? rest.charAt(0).toUpperCase() + rest.slice(1).replace(/\.$/, '') : null, j };
+});
+const NOW_STOP = STOPS.reduce((n, s, i) => (s.future ? n : i), 0);
+/* where each year sits on the rising line (percent of the rail box) */
+const PX = (i: number) => 4 + (i / (STOPS.length - 1)) * 92;
+const PY = (i: number) => 84 - (i / (STOPS.length - 1)) * 46;
+
+function Growth({ switcher }: { switcher: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const [prev, setPrev] = useState(-1);
+  const [root, inView] = useInView<HTMLElement>('-18% 0px');
+  const [entered, setEntered] = useState(reduced);
+  useEffect(() => { if (inView) setEntered(true); }, [inView]);
+  const go = (i: number, focus = false) => {
+    const n = Math.max(0, Math.min(STOPS.length - 1, i));
+    if (n !== active) { setPrev(active); setActive(n); }
+    if (focus) requestAnimationFrame(() => document.getElementById(`jc-tab-${n}`)?.focus());
+  };
+  const auto = useAutoplay(root, STOPS.length, active, go, inView, reduced);
+  // phones: the line of years scrolls sideways; keep the chosen year in view
+  const rail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const w = rail.current, b = document.getElementById(`jc-tab-${active}`);
+    if (!w || !b || w.scrollWidth <= w.clientWidth) return;
+    const x = b.getBoundingClientRect().left - w.getBoundingClientRect().left + w.scrollLeft;
+    w.scrollTo({ left: x - w.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' });
+  }, [active]);
+  const onKey = (e: KeyboardEvent) => {
+    const map: Record<string, number> = { ArrowRight: active + 1, ArrowLeft: active - 1, Home: 0, End: STOPS.length - 1 };
+    if (e.key in map) { e.preventDefault(); go(map[e.key], true); }
+  };
+  const st = STOPS[active];
+  const sp = st.j.spotlight;
+  const line = STOPS.map((_, i) => `${PX(i) * 10},${PY(i)}`);
+
+  return (
+    <section id="journey" ref={root} aria-labelledby="tl-title" data-in={entered || undefined}
+      className="jr jr-c relative isolate flex min-h-[clamp(700px,calc(100vh-76px),900px)] flex-col overflow-hidden bg-[#0B79BF] text-white">
+      {/* the year's photograph, toned into the brand blue; it changes with the year */}
+      <div aria-hidden="true" className="jr-par absolute -inset-[2.5%] -z-20">
+        {STOPS.map((s, i) => (
+          <img key={s.year} src={photoOf(s.j).src} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async"
+            className={`jr-photo jc-photo absolute inset-0 h-full w-full object-cover ${i === active ? 'is-on' : i === prev ? 'is-prev' : ''}`} />
+        ))}
+      </div>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(2,98,166,.94)_0%,rgba(2,98,166,.8)_42%,rgba(11,121,191,.45)_100%)] max-lg:bg-[rgba(2,98,166,.84)]" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-[40%] bg-[linear-gradient(0deg,rgba(2,98,166,.95),rgba(2,98,166,0))]" />
+
+      <div className="wrap relative flex flex-1 flex-col pb-[clamp(16px,2vw,28px)] pt-6">
+        {switcher}
+        <div className="mt-[clamp(20px,3vw,44px)] flex flex-wrap items-end justify-between gap-6">
+          <h2 id="tl-title" className="text-[clamp(2rem,1.2rem+2.4vw,3.6rem)] font-bold uppercase leading-[1.02] tracking-[-0.025em]">
+            <span className="block overflow-hidden pb-[0.06em]"><span className="jr-line-in block" style={{ '--l': 0 } as CSSProperties}>Our journey. Our growth.</span></span>
+            <span className="block overflow-hidden pb-[0.06em]"><span className="jr-line-in block text-sun" style={{ '--l': 1 } as CSSProperties}>Our future.</span></span>
+          </h2>
+          <div className="jr-up flex items-center gap-4">
+            <span className="text-[0.86rem] font-medium text-white/80 max-sm:hidden">Select a year to explore</span>
+            <AutoToggle a={auto} k={active} dark />
+            <button type="button" aria-label="Previous year" disabled={active === 0} onClick={() => go(active - 1)} className="jr-btn jr-btn--dark"><Chevron dir={-1} /></button>
+            <button type="button" aria-label="Next year" disabled={active === STOPS.length - 1} onClick={() => go(active + 1)} className="jr-btn jr-btn--dark"><Chevron dir={1} /></button>
+          </div>
+        </div>
+
+        {/* the chosen year */}
+        <div className="jr-story flex flex-1 flex-col justify-center py-[clamp(24px,4vh,48px)]" aria-live="polite">
+          <div key={st.year} className="max-w-[620px]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <p className="jc-year num font-bold leading-[.9] tracking-[-0.05em] [font-size:clamp(4.2rem,2.6rem+5vw,8rem)]">{st.year}</p>
+              {st.future && <span className="jc-fade rounded-full px-3.5 py-1 text-[0.78rem] font-semibold text-sun ring-1 ring-sun/70">Target · not yet achieved</span>}
+            </div>
+            <p className="jc-fade mt-4 max-w-[30ch] text-[clamp(1.25rem,0.95rem+1vw,2rem)] font-semibold leading-[1.22] tracking-[-0.01em]" style={{ '--k': 1 } as CSSProperties}>{st.title}</p>
+            <span aria-hidden="true" className="jr-rule mt-5 block h-[2px] w-12 bg-sun" />
+            {(st.point || sp) && (
+              <ul className="mt-5 grid gap-2.5 text-[0.98rem] text-white/90">
+                {st.point && <li className="jc-fade flex gap-3" style={{ '--k': 2 } as CSSProperties}><span aria-hidden="true" className="mt-[0.55em] h-2 w-2 shrink-0 rounded-full bg-sun" />{st.point}</li>}
+                {sp && <li className="jc-fade flex gap-3" style={{ '--k': 3 } as CSSProperties}><span aria-hidden="true" className="mt-[0.55em] h-2 w-2 shrink-0 rounded-full bg-sun" /><span>{sp.what} · {sp.client}<span className="text-white/60"> · {sp.location}</span></span></li>}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        {/* the rising line of years */}
+        <div ref={rail} className="jr-up relative -mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)] pt-3 [scrollbar-width:none]" onKeyDown={onKey}>
+          <div className="relative h-[150px] min-w-[760px]">
+            <svg aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
+              <polyline points={line.slice(0, NOW_STOP + 1).join(' ')} fill="none" stroke="#FE9732" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" className="jc-path" />
+              <polyline points={line.slice(NOW_STOP).join(' ')} fill="none" stroke="rgba(255,255,255,.6)" strokeWidth="1.5" strokeDasharray="5 6" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <ol role="tablist" aria-label="Our journey, milestone years" className="absolute inset-0">
+              {STOPS.map((s, i) => {
+                const on = i === active;
+                return (
+                  <li key={s.year} className="jr-yr absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${PX(i)}%`, top: `${PY(i)}%`, '--i': i } as CSSProperties}>
+                    <button id={`jc-tab-${i}`} type="button" role="tab" aria-selected={on} tabIndex={on ? 0 : -1} aria-label={`${s.year}: ${s.title}${s.point ? ' ' + s.point : ''}`}
+                      onClick={() => go(i)} className="group relative grid h-12 w-16 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-sun">
+                      <span className={`jc-node ${on ? 'is-on' : ''} ${s.future ? 'is-next' : i <= active ? 'is-past' : ''}`} />
+                      {on && <span aria-hidden="true" className="absolute h-3 w-3 rounded-full bg-white shadow-[0_0_14px_4px_rgba(254,151,50,.7)]" />}
+                      <span className={`num absolute bottom-[calc(100%-2px)] left-1/2 -translate-x-1/2 whitespace-nowrap font-bold transition-all duration-300
+                        ${on ? 'rounded-full bg-sun px-3 py-1 text-[0.9rem] text-white shadow-[0_8px_20px_-8px_rgba(254,151,50,.9)]'
+                          : s.future ? 'rounded-full border border-dashed border-white/55 px-2.5 py-0.5 text-[0.86rem] text-white/85 group-hover:text-white' : 'text-[0.86rem] text-white/80 group-hover:text-white'}`}>{s.year}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

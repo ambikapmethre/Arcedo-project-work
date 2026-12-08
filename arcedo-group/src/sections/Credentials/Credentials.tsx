@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { RevealHeading, Reveal } from '../../components/ui';
+import { RevealHeading } from '../../components/ui';
 import { clientLogos } from '../../data/content';
 import { useReducedMotion } from '../../hooks';
 import { credentials } from '../../data/credentials';
+import { CredentialsB } from './CredentialsB';
+import { CredentialsC } from './CredentialsC';
 
 /* what each client's tile says on its back, from the project credentials (PPT slides 35–51) */
 const MATCH: Record<string, RegExp> = {
@@ -36,7 +38,34 @@ const CARD_W = 240, CARD_H = 80, GAP = 10, PITCH = CARD_W + GAP;
 const ROWS = [0, 1, 2, 3].map((r) => clientLogos.filter((_, i) => i % 4 === r));
 const REPEAT = 3;
 
+type Variant = 'a' | 'b' | 'c';
+const readVariant = (): Variant => {
+  const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('clients') : null;
+  return q === 'b' || q === 'c' ? q : 'a';
+};
+
+/* three designs under review, switched in the section (?clients=b / ?clients=c): A the sliding rows, B the drifting logo band, C every logo at once */
 export function Credentials() {
+  const [v, setV] = useState<Variant>(readVariant);
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (v !== 'a') u.searchParams.set('clients', v); else u.searchParams.delete('clients');
+    window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+  }, [v]);
+  const sw = (
+    <div role="radiogroup" aria-label="Design option" className="relative z-30 mx-auto flex w-max gap-1 rounded-full bg-white p-1 text-[0.72rem] font-semibold uppercase tracking-[0.14em] shadow-[0_10px_30px_-14px_rgba(2,98,166,.5)] ring-1 ring-blue/10">
+      {(['a', 'b', 'c'] as const).map((k) => (
+        <button key={k} type="button" role="radio" aria-checked={v === k} onClick={() => setV(k)}
+          className={`rounded-full px-4 py-1.5 transition-colors ${v === k ? 'bg-[linear-gradient(135deg,#FE9732,#EF9033)] text-white' : 'text-blue-deep hover:text-sun-deep'}`}>
+          Option {k.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+  return v === 'a' ? <CredentialsA switcher={sw} /> : v === 'b' ? <CredentialsB switcher={sw} /> : <CredentialsC switcher={sw} />;
+}
+
+function CredentialsA({ switcher }: { switcher: ReactNode }) {
   const reduced = useReducedMotion();
   const head = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -85,16 +114,16 @@ export function Credentials() {
   }, [reduced]);
 
   return (
-    <section id="credentials" aria-labelledby="cr-title" className="overflow-x-clip bg-white py-[clamp(88px,11vw,170px)]">
+    <section id="credentials" aria-labelledby="cr-title" className="overflow-x-clip bg-white pb-[clamp(64px,8vw,120px)] pt-6">
       <div className="wrap">
+        <div className="mb-[clamp(28px,3vw,44px)]">{switcher}</div>
         {/* centred heading block */}
         <div ref={head} className="mx-auto flex max-w-[980px] flex-col items-center text-center">
-          <RevealHeading id="cr-title" className="h2 uppercase" lines={['Trusted by the', <span className="text-sun">organisations we power.</span>]} />
-          <Reveal className="lead mt-6 max-w-[42ch] text-ink-soft">Technology campuses, manufacturers, energy companies, public institutions and foundations.</Reveal>
+          <RevealHeading id="cr-title" className="h2 uppercase" lines={['Trusted by organizations', <span className="text-sun">worldwide</span>]} />
         </div>
 
         {/* full-bleed field: four staggered rows of client tiles */}
-        <div ref={field} aria-label="Clients" role="list" className="relative ml-[calc(50%-50vw)] mt-[clamp(72px,10vw,150px)] grid w-screen" style={{ gap: GAP }}>
+        <div ref={field} aria-label="Clients" role="list" className="relative ml-[calc(50%-50vw)] mt-[clamp(44px,3.5vw,56px)] grid w-screen" style={{ gap: GAP }}>
           {ROWS.map((row, r) => (
             <div key={r} ref={(el) => { rows.current[r] = el; }} className="relative" style={{ height: CARD_H }}>
               <div ref={(el) => { tracks.current[r] = el; }} className="flex h-full w-max will-change-transform" style={{ gap: GAP }}>

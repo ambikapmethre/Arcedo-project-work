@@ -22,7 +22,7 @@ export type Region = { id: string; name: string; lat: number; lon: number; note:
 export const regions: Region[] = [
   { id: 'india', name: 'India', lat: 20.6, lon: 78.9, status: 'office', note: 'Head office in Hyderabad. Projects across Maharashtra, Karnataka, Tamil Nadu, Telangana, Odisha, Kerala, Delhi NCR and more.' },
   { id: 'uae', name: 'UAE', lat: 24.4, lon: 54.4, status: 'office', note: 'Office in Business Bay, Dubai (A S MENA SESI LLC). Global expansion milestone, 2024.' },
-  { id: 'oman', name: 'Oman', lat: 21.5, lon: 57.0, status: 'activity', note: 'Projects and clients. Details to be confirmed.' },
+  { id: 'oman', name: 'Oman', lat: 21.5, lon: 57.0, status: 'activity', note: 'Projects and clients in Oman.' },
   { id: 'ksa', name: 'Saudi Arabia', lat: 24.0, lon: 45.0, status: 'activity', note: 'Projects and clients, including a 130 kWp rooftop for Zedan Group and a 500 kWh + 350 kWp liquid-cooled BESS.' },
   { id: 'usa', name: 'USA', lat: 37.1, lon: -95.7, status: 'office', note: 'Office in Raleigh, North Carolina (Solar Semi Microgrid LLC).' },
 ];
@@ -57,14 +57,15 @@ export const solutions: Solution[] = [
 /* ---------- journey (PPT slides 4–5). future: true = ambition, not achievement ---------- */
 export type Milestone = { year: string; items: string[]; future?: boolean };
 export const milestones: Milestone[] = [
-  { year: '2016', items: ['Company founded with a vision to build a cleaner and brighter tomorrow'] },
-  { year: '2019', items: ['Best Rooftop Solar EPC'] },
-  { year: '2020', items: ['Consultants of the Year, Silicon India'] },
-  { year: '2022', items: ['Recognised as an Infosys Valuable Enterprise Partner'] },
-  { year: '2023', items: ['EPC Company of the Year (Commercial)', 'Top Solar Contractor in India', 'CII Certified Rooftop Solar Vendor (National)', 'BESS Excellence Award, Solar Quarter'] },
-  { year: '2024', items: ['Entered the C&I developer model', 'Global expansion: UAE office', 'New milestone as a solar developer'] },
-  { year: '2026', items: ['5 MWp: accelerating growth', 'Developer portfolio target'], future: true },
-  { year: '2028', items: ['Target: 100 MWp developer portfolio', 'Ambition: public listing in India'], future: true },
+  /* worded exactly as the home page journey in Arcedo Group.html */
+  { year: '2016', items: ['Our journey started in Hyderabad, with one aim: to make clean power simple and reliable for businesses.'] },
+  { year: '2019', items: ['Recognized as Best Rooftop Solar EPC.'] },
+  { year: '2020', items: ['Named Consultants of the Year by Silicon India.'] },
+  { year: '2022', items: ['Recognized as a Valuable Enterprise Partner by a multinational technology company.'] },
+  { year: '2023', items: ['Top Solar Contractor in India, EPC Company of the Year (Commercial), CII certified and the BESS Excellence Award.'] },
+  { year: '2024', items: ['We took our work global with an office in the UAE, and began developing and owning clean power plants.'] },
+  { year: '2026', items: ['Our developer portfolio reached 5 MWp.'] },
+  { year: '2028', items: ['Our next milestone: a 100 MWp developer portfolio.'], future: true },
 ];
 
 /* ---------- advantage (PPT slides 13–16) ---------- */
@@ -123,7 +124,7 @@ export const recognition: { year: string; title: string; detail?: string; photo?
   { year: '2023', title: 'BESS Excellence Award, Solar Quarter', detail: 'Innovative Energy Storage Partnership, RE+Storage Excellence Awards 2023, New Delhi', photo: 'solarquarter-bess-2023', logo: '/journey/solar-quarter.webp' },
   { year: '2023', title: 'Top Solar Contractor in India', detail: 'Top Solar Contractors India 2023', photo: 'top-solar-contractors-2023' },
   { year: '2023', title: 'EPC Company of the Year (Commercial)' },
-  { year: '2022', title: 'Recognised as an Infosys Valuable Enterprise Partner' },
+  { year: '2022', title: 'Valuable Enterprise Partner, recognized by a multinational technology company' },
   { year: '2020', title: 'Consultants of the Year, Silicon India', logo: '/journey/silicon-india.webp' },
   { year: '2019', title: 'Best Rooftop Solar EPC' },
 ];
@@ -144,12 +145,22 @@ export const insights: { tag: string; title: string; text: string; image: AssetK
   { tag: 'Circularity', title: 'What happens to a solar module at the end of its life', text: 'Sample article. Replace with a published Arcedo insight.', image: 'insightsA' },
 ];
 
-/* ---------- navigation ---------- */
+/* ---------- navigation (Arcedo Sitemap.html: main menu, mega menus and footer) ---------- */
+export type MenuLink = { label: string; to: string; note?: string };
+export const knowUsLinks: MenuLink[] = [
+  { label: 'About Arcedo', to: '/know-us/', note: 'Our story, group companies and offices' },
+  { label: 'Leadership', to: '/know-us/leadership/', note: 'The four engineers who lead the group' },
+  { label: 'Sustainability and ESG', to: '/know-us/sustainability/', note: 'How we run our own business responsibly' },
+  { label: 'Careers', to: '/know-us/careers/', note: 'Teams, locations and open roles' },
+];
+export const credentialLinks: MenuLink[] = [
+  { label: 'Projects', to: '/credentials/' },
+  { label: 'Certifications and awards', to: '/credentials/certifications/' },
+];
 export const nav = [
-  { id: 'group', label: 'Group', href: '#ecosystem' },
-  { id: 'companies', label: 'Our Companies', href: '#ecosystem', mega: 'companies' as const },
-  { id: 'solutions', label: 'Solutions', href: '#solutions', mega: 'solutions' as const },
-  { id: 'projects', label: 'Projects', href: '#projects' },
-  { id: 'about', label: 'About', href: '#journey' },
-  { id: 'insights', label: 'Insights', href: '#insights' },
+  { id: 'home', label: 'Home', to: '/' },
+  { id: 'know', label: 'Know Us', to: '/know-us/', mega: 'know' as const },
+  { id: 'business', label: 'Business Solutions', to: '/business-solutions/', mega: 'business' as const },
+  { id: 'credentials', label: 'Credentials (Projects)', to: '/credentials/', mega: 'credentials' as const },
+  { id: 'news', label: 'News and Events', to: '/news-and-events/' },
 ];

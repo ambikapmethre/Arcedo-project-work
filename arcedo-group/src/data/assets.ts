@@ -18,7 +18,7 @@ export const assets = {
   solarEpc: { src: m('capgemini-mumbai-campus'), alt: 'C&I solar arrays across a corporate campus', kind: 'project' },
   rooftopSolar: { src: m('hindware-rooftop-2'), alt: 'Rooftop solar plant on an industrial building in Karnataka', kind: 'project' },
   groundMount: { src: m('gadwal-ground-2'), alt: 'Ground-mount solar plant at Gadwal, Telangana', kind: 'project' },
-  solarCarports: { src: m('infosys-mlcp-3'), alt: 'Solar carport structure over a multilevel car park in Odisha', kind: 'project' },
+  solarCarports: { src: m('mlcp-bhubaneswar-3'), alt: 'Solar carport structure over a multilevel car park in Odisha', kind: 'project' },
   floatingSolar: { src: m('floating-tuticorin-1'), alt: 'Floating solar array on a reservoir in Tuticorin, Tamil Nadu', kind: 'project' },
   batteryStorage: { src: m('bess-racks-2'), alt: 'Battery energy storage racks with LFP technology', kind: 'project' },
   evInfrastructure: { src: m('ev-carport-2'), alt: 'Solar carport with EV charging bays at a corporate campus', kind: 'project' },
@@ -36,7 +36,7 @@ export const assets = {
   projectGroundIllustrative: { src: m('stock-ground-mount-hills'), alt: 'Ground-mount solar plant with transmission towers (illustrative)', kind: 'stock' },
   projectFloatingIllustrative: { src: m('stock-floating-solar'), alt: 'Technicians on a floating solar array (illustrative)', kind: 'stock' },
   projectHindware: { src: m('hindware-rooftop-4'), alt: 'Rooftop solar on the Hindware facility in Karnataka', kind: 'project' },
-  projectInfosysCarpark: { src: m('infosys-mlcp-1'), alt: 'Solar carport on a multilevel car park for Infosys, Bhubaneswar', kind: 'project' },
+  projectCarparkBbsr: { src: m('mlcp-bhubaneswar-1'), alt: 'Solar carport on a multilevel car park for a multinational technology company, Bhubaneswar', kind: 'project' },
   projectEv: { src: m('ev-carport-1'), alt: 'Solar EV carport for Capgemini in Mumbai', kind: 'project' },
 
   stageDesign: { src: m('site-survey-aerial'), alt: 'Top-down drone survey of a ground-mount solar site, used for layout design', kind: 'project' },
@@ -56,6 +56,10 @@ export const assets = {
   heroTopDown: { src: m('campus-wide-2400'), alt: 'Top-down view of rooftop solar across the Capgemini campus buildings', kind: 'project' },
   residentialKarimnagar: { src: m('residential-karimnagar'), alt: 'Elevated rooftop solar structure on a home in Karimnagar', kind: 'project' },
   residentialTerrace: { src: m('residential-hyd-terrace'), alt: 'Rooftop solar on a residential terrace in Hyderabad', kind: 'project' },
+  /* illustrative images supplied by the client in assets/ (2026-12-08); always shown with the "Illustrative image" label */
+  bessWorkerIllustrative: { src: m('stock-bess-worker'), alt: 'Engineer walking past battery storage containers at sunrise (illustrative)', kind: 'stock' },
+  bessCampusIllustrative: { src: m('stock-bess-campus'), alt: 'Battery storage containers beside solar arrays on a business campus (illustrative)', kind: 'stock' },
+  evDestinationIllustrative: { src: m('stock-ev-destination'), alt: 'Electric car charging at a destination charger (illustrative)', kind: 'stock' },
   ecoloopIllustrative: { src: m('stock-panel-sun'), alt: 'Solar modules at sunset (illustrative)', kind: 'stock' },
 
   teamInstaller: { src: m('team-site-review'), alt: 'Arcedo engineers reviewing a rooftop solar installation on site', kind: 'project' },

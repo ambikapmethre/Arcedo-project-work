@@ -1,9 +1,7 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { RevealHeading, Reveal } from '../../components/ui';
 import { SceneCanvas } from '../../components/three/SceneCanvas';
 import { useInView, useMediaQuery, useReducedMotion } from '../../hooks';
-import { useScrollTo } from '../../components/motion/SmoothScroll';
 import { offices, regions } from '../../data/content';
 import type { FootprintPoint } from '../../components/three/FootprintGlobe';
 
@@ -11,10 +9,12 @@ const FootprintGlobe = lazy(() => import('../../components/three/FootprintGlobe'
 
 /*
  * 06 · GLOBAL FOOTPRINT
- * Desktop: the section pins and scroll steps through the five countries (snapping to each). The left index
+ * The globe tours six stops on its own, one every few seconds (no scroll pin): first the Hyderabad head office on
+ * its own, then the whole of India (official boundary), then the UAE, Oman, Saudi Arabia and the USA, then round again.
+ * One orange arc at a time draws out from India to the country on show (none on the India stops). The left index
  * shows each country with its live local time; the globe turns to the selected country, tints it and
  * labels its marker inside a measured dial; the right column carries the office and project detail.
- * Rows and markers are also clickable. Phones and reduced motion: no pin; tap a country.
+ * Rows and markers are clickable: a click jumps to that stop and the tour carries on from there. Reduced motion: no tour; tap a country.
  */
 type Meta = { iso: string; tz: string; label: string; office?: string; hub?: { city: string; role: string; since: string } };
 const META: Record<string, Meta> = {
@@ -51,70 +51,68 @@ function Flag({ id }: { id: string }) {
     </svg>
   );
 }
+/* the stops: Hyderabad alone first, then each country */
+type Step = { key: string; region: number; hq?: boolean };
+const STEPS: Step[] = [{ key: 'hyd', region: 0, hq: true }, ...regions.map((_, i) => ({ key: regions[i].id, region: i }))];
+const DUR = 5000; // ms on each stop
 const coord = (lat: number, lon: number) => `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'}  ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'W'}`;
 
 export function GlobalPresence() {
   const reduced = useReducedMotion();
   const desktop = useMediaQuery('(min-width: 1024px)');
-  const pinned = desktop && !reduced;
-  const scrollTo = useScrollTo();
-  const section = useRef<HTMLElement>(null);
-  const bars = useRef<(HTMLSpanElement | null)[]>([]);
-  const st = useRef<ScrollTrigger | null>(null);
   const [viewRef, inView] = useInView<HTMLDivElement>('300px 0px');
   const [idx, setIdx] = useState(0);
+  const [tick, setTick] = useState(0); // restarts the timer after a click
   const now = useNow();
-  const n = regions.length;
+  const n = STEPS.length;
 
   const points = useMemo<FootprintPoint[]>(() => regions.map((r) => {
     const o = offices.find((x) => x.id === META[r.id].office);
     return { id: r.id, iso: META[r.id].iso, lat: o?.lat ?? r.lat, lon: o?.lon ?? r.lon, kind: r.status, label: META[r.id].label, hub: !!META[r.id].hub };
   }), []);
-  const arcs = useMemo<[FootprintPoint, FootprintPoint][]>(() => [[points[0], points[1]], [points[0], points[4]]], [points]);
+  const arcs = useMemo<[FootprintPoint, FootprintPoint][]>(() => points.slice(1).map((q) => [points[0], q] as [FootprintPoint, FootprintPoint]), [points]);
 
-  /* scroll drives the selected country */
+  /* the tour: move to the next stop every DUR ms while the section is on screen */
+  const touring = inView && !reduced;
   useEffect(() => {
-    if (!pinned || !section.current) return;
-    const centers = regions.map((_, i) => (i + 0.5) / n);
-    const t = ScrollTrigger.create({
-      trigger: section.current, start: 'top top', end: () => `+=${window.innerHeight * 2.6}`, pin: true, anticipatePin: 1,
-      snap: { snapTo: [0, ...centers, 1], duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: 'power2.inOut', directional: false },
-      onUpdate: (s) => {
-        const f = Math.min(n - 0.0001, s.progress * n), i = Math.floor(f);
-        setIdx((p) => (p === i ? p : i));
-        bars.current.forEach((b, k) => { if (b) b.style.transform = `scaleX(${k < i ? 1 : k === i ? f - i : 0})`; });
-      },
-    });
-    st.current = t;
-    return () => { t.kill(); st.current = null; };
-  }, [pinned, n]);
+    if (!touring) return;
+    const t = window.setTimeout(() => setIdx((i) => (i + 1) % n), DUR);
+    return () => window.clearTimeout(t);
+  }, [touring, idx, tick, n]);
 
   const pick = (id: string) => {
-    const i = regions.findIndex((r) => r.id === id);
-    const t = st.current;
-    if (pinned && t) scrollTo(t.start + ((i + 0.5) / n) * (t.end - t.start));
-    else setIdx(i);
+    setIdx(STEPS.findIndex((x) => x.key === id));
+    setTick((k) => k + 1);
   };
 
-  const r = regions[idx], m = META[r.id], p = points[idx];
+  const step = STEPS[idx], ri = step.region;
+  const r = regions[ri], m = META[r.id], p = points[ri];
   const office = offices.find((o) => o.id === m.office);
+  const hq = !!step.hq;
+  const isIndia = r.id === 'india' && !hq;
+  const view = isIndia ? { lat: 22.5, lon: 80 } : undefined; // centre the whole of India
+  const shown = isIndia ? { lat: 22.5, lon: 80 } : p;
+  const selLabel = hq ? 'Hyderabad · head office' : isIndia ? 'India' : undefined;
 
-  const bar = (i: number, on: boolean) => (
-    <span aria-hidden="true" ref={(el) => { bars.current[i] = el; }} className="absolute -bottom-px left-0 h-[2px] w-full origin-left bg-sun"
-      style={{ transform: pinned ? 'scaleX(0)' : `scaleX(${on ? 1 : 0})`, transition: pinned ? 'none' : 'transform .6s var(--ease)' }} />
+  // the active stop's bar fills over its time on screen
+  const bar = (i: number, on: boolean, part?: 'a' | 'b') => (
+    <span aria-hidden="true" key={on ? `${i}-${tick}-${idx}` : i} className={`absolute -bottom-px h-[2px] origin-left bg-sun ${part === 'a' ? 'left-0 w-1/2' : part === 'b' ? 'left-1/2 w-1/2' : 'left-0 w-full'}`}
+      style={on && touring ? { animation: `gfp-fill ${DUR}ms linear forwards` } : { transform: `scaleX(${on ? 1 : 0})` }} />
   );
+  const stepOf = (id: string) => STEPS.findIndex((x) => x.key === id);
 
   const list = (
     <div aria-label="Countries">
       {/* the 2 hubs: India and the UAE */}
       <p className="label mb-3 text-[0.62rem] text-sun">Our bases</p>
       <ol className="grid gap-3">
-        {regions.map((x, i) => {
+        {regions.map((x, ri2) => {
           const h = META[x.id].hub; if (!h) return null;
-          const on = i === idx;
+          const i = stepOf(x.id), india = x.id === 'india';
+          const on = ri2 === ri;
           return (
             <li key={x.id} className={`relative overflow-hidden rounded-[18px] transition-colors duration-500 ${on ? 'bg-white/[0.07] ring-1 ring-sun/50' : 'bg-white/[0.03] ring-1 ring-white/10 hover:bg-white/[0.05]'}`}>
-              <button type="button" aria-pressed={on} onClick={() => pick(x.id)} className="block w-full p-[clamp(14px,2vh,20px)] text-left">
+              <button type="button" aria-pressed={on} onClick={() => pick(india ? 'hyd' : x.id)} className="block w-full p-[clamp(14px,2vh,20px)] text-left">
                 <span className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-3">
                     <Flag id={x.id} />
@@ -123,11 +121,18 @@ export function GlobalPresence() {
                   <span className="num text-[0.85rem] tabular-nums text-white/60">{fmtTime(now, META[x.id].tz).slice(0, 5)}</span>
                 </span>
                 <span className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.78rem] text-white/60">
-                  <span className="rounded-full bg-sun/15 px-2 py-0.5 font-semibold text-sun">{h.role}</span>
+                  <span className={`rounded-full px-2 py-0.5 font-semibold transition-colors duration-500 ${!india || hq ? 'bg-sun/15 text-sun' : 'bg-white/5 text-white/60'}`}>{h.role}</span>
                   <span>{h.city}</span><span aria-hidden="true">·</span><span>since {h.since}</span>
                 </span>
               </button>
-              {bar(i, on)}
+              {india && (
+                <button type="button" aria-pressed={isIndia} onClick={() => pick('india')}
+                  className={`-mt-1 block w-full px-[clamp(14px,2vh,20px)] pb-[clamp(12px,1.8vh,18px)] text-left text-[0.78rem] transition-colors duration-500 ${isIndia ? 'text-white' : 'text-white/55 hover:text-white/80'}`}>
+                  <span className={`rounded-full px-2 py-0.5 font-semibold transition-colors duration-500 ${isIndia ? 'bg-sun/15 text-sun' : 'bg-white/5'}`}>Projects</span>
+                  <span className="ml-2">Across India</span>
+                </button>
+              )}
+              {india ? <>{bar(i, on && hq, 'a')}{bar(i + 1, isIndia, 'b')}</> : bar(i, on)}
             </li>
           );
         })}
@@ -136,15 +141,16 @@ export function GlobalPresence() {
       {/* the other countries, compact */}
       <p className="label mb-1 mt-[clamp(14px,2.6vh,26px)] text-[0.62rem] text-white/45">Also active in</p>
       <ol className="border-t border-white/12">
-        {regions.map((x, i) => {
+        {regions.map((x, ri2) => {
           if (META[x.id].hub) return null;
-          const on = i === idx;
+          const i = stepOf(x.id);
+          const on = ri2 === ri;
           return (
             <li key={x.id} className="relative border-b border-white/12">
               <button type="button" aria-pressed={on} onClick={() => pick(x.id)}
                 className={`flex w-full items-center justify-between gap-2 py-[clamp(7px,1.1vh,11px)] text-left transition-colors duration-500 ${on ? 'text-white' : 'text-white/45 hover:text-white/80'}`}>
                 <span className="flex items-center gap-2.5 text-[1rem] font-semibold">
-                  <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${x.status === 'office' ? 'bg-sun' : 'bg-blue-soft'}`} />
+                  <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full bg-sun`} />
                   {x.name}
                   <span className="text-[0.72rem] font-normal text-white/40">{x.status === 'office' ? 'Office' : 'Projects'}</span>
                 </span>
@@ -159,14 +165,14 @@ export function GlobalPresence() {
   );
 
   const detail = (
-    <div key={r.id} className="gfp-card" aria-live="polite">
-      <p className="label text-[0.62rem] text-sun">{m.hub ? `${m.hub.role} · since ${m.hub.since}` : r.status === 'office' ? 'Office and projects' : 'Projects and clients'}</p>
-      <h3 className="mt-2 flex items-center gap-3 text-[clamp(1.8rem,1.3rem+1.2vw,2.6rem)] font-bold leading-none tracking-[-0.02em]">{m.hub && <Flag id={r.id} />}{r.name}</h3>
+    <div key={step.key} className="gfp-card" aria-live="polite">
+      <p className="label text-[0.62rem] text-sun">{hq || (m.hub && r.id !== 'india') ? `${m.hub!.role} · since ${m.hub!.since}` : r.status === 'office' && !isIndia ? 'Office and projects' : 'Projects and clients'}</p>
+      <h3 className="mt-2 flex items-center gap-3 text-[clamp(1.8rem,1.3rem+1.2vw,2.6rem)] font-bold leading-none tracking-[-0.02em]">{m.hub && <Flag id={r.id} />}{hq ? 'Hyderabad' : r.name}</h3>
       <p className="num mt-5 text-[clamp(2rem,1.5rem+1.4vw,2.9rem)] font-bold leading-none tabular-nums tracking-[-0.03em] text-white/25">{fmtTime(now, m.tz)}</p>
       <p className="mt-2 text-[0.74rem] text-white/50">Local time · {fmtOffset(now, m.tz)}</p>
       <div className="mt-5 border-t border-white/12 pt-5">
-        <p className="max-w-[40ch] text-[0.95rem] leading-relaxed text-white/80">{r.note}</p>
-        {office && (
+        <p className="max-w-[40ch] text-[0.95rem] leading-relaxed text-white/80">{hq ? 'Arcedo Group head office, in Madhapur, Hyderabad, Telangana.' : isIndia ? 'Projects across Maharashtra, Karnataka, Tamil Nadu, Telangana, Odisha, Kerala, Delhi NCR and more.' : r.note}</p>
+        {office && !isIndia && (
           <address className="mt-4 text-[0.85rem] not-italic leading-relaxed text-white/60">
             <span className="font-semibold text-white">{office.entity}</span><br />{office.lines.join(', ')}
           </address>
@@ -179,7 +185,7 @@ export function GlobalPresence() {
     <div ref={viewRef} className="relative mx-auto aspect-square h-full max-h-full w-auto max-w-full">
       {/* measured dial (rotates so the selected longitude sits at the top) */}
       <svg aria-hidden="true" viewBox="0 0 200 200" className="pointer-events-none absolute inset-0 h-full w-full">
-        <g style={{ transform: `rotate(${-p.lon}deg)`, transformOrigin: '100px 100px', transition: reduced ? 'none' : 'transform 1.1s cubic-bezier(.65,0,.35,1)' }}>
+        <g style={{ transform: `rotate(${-shown.lon}deg)`, transformOrigin: '100px 100px', transition: reduced ? 'none' : 'transform 1.1s cubic-bezier(.65,0,.35,1)' }}>
           {Array.from({ length: 72 }).map((_, k) => {
             const long = k % 6 === 0;
             return <line key={k} x1="100" y1={long ? 2.5 : 3.6} x2="100" y2="5.5" stroke="rgba(153,192,249,.45)" strokeWidth={long ? 0.45 : 0.3} transform={`rotate(${k * 5} 100 100)`} />;
@@ -188,15 +194,15 @@ export function GlobalPresence() {
         <line x1="100" y1="0" x2="100" y2="9" stroke="#fe9732" strokeWidth="0.6" />
       </svg>
       <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-[130%] whitespace-nowrap text-center">
-        <p className="num text-[0.7rem] tabular-nums tracking-[0.04em] text-white/70">{coord(p.lat, p.lon)}</p>
+        <p className="num text-[0.7rem] tabular-nums tracking-[0.04em] text-white/70">{coord(shown.lat, shown.lon)}</p>
       </div>
-      <div className="absolute inset-[7%]">
+      <div className="absolute inset-[7%] overflow-hidden rounded-full [clip-path:circle(50%)]">
         <SceneCanvas className="absolute inset-0" active={inView} mode="dusk" camera={{ position: [0, 0, 6.2], fov: 38, near: 0.1, far: 50 }}
           label="Globe marking Arcedo offices in Hyderabad, Dubai and Raleigh and project countries Oman and Saudi Arabia"
           fallback={<div className="grid h-full place-items-center"><div className="aspect-square h-[88%] rounded-full bg-[radial-gradient(circle_at_35%_35%,#0262a6,#0262a6_70%)]" /></div>}>
           <color attach="background" args={['#0262a6']} />
           <Suspense fallback={null}>
-            <FootprintGlobe points={points} arcs={arcs} selected={r.id} reduced={reduced} onPick={pick} />
+            <FootprintGlobe points={points} arcs={arcs} selected={r.id} reduced={reduced} onPick={(id) => pick(id === 'india' ? 'hyd' : id)} tintCountry={!hq} selLabel={selLabel} view={view} />
           </Suspense>
         </SceneCanvas>
         {/* round mask edge: canvas background matches the section so the square never shows */}
@@ -215,10 +221,10 @@ export function GlobalPresence() {
   );
 
   return (
-    <section id="presence" ref={section} aria-labelledby="gp-title"
-      className={`relative overflow-hidden text-white ${pinned ? 'h-[100svh]' : 'py-[clamp(88px,11vw,160px)]'}`}
-      style={{ background: pinned ? 'linear-gradient(180deg, #0262a6 0%, #0262a6 38%, #0262a6 100%)' : '#0262a6' }}>
-      {pinned ? (
+    <section id="presence" aria-labelledby="gp-title"
+      className={`relative overflow-hidden text-white ${desktop ? 'h-[100svh] min-h-[680px]' : 'py-[clamp(88px,11vw,160px)]'}`}
+      style={{ background: '#0262a6' }}>
+      {desktop ? (
         <div className="wrap flex h-full flex-col pb-[3vh] pt-[calc(var(--header-h)+clamp(16px,3vh,36px))]">
           {header}
           <div className="mt-[clamp(16px,3vh,40px)] grid min-h-0 flex-1 grid-cols-[minmax(260px,0.8fr)_minmax(0,1.3fr)_minmax(260px,0.8fr)] items-center gap-[clamp(24px,3vw,56px)]">

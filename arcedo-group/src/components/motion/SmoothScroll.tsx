@@ -6,7 +6,7 @@ import { useReducedMotion } from '../../hooks';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type ScrollApi = { scrollTo: (target: string | number | HTMLElement, offset?: number) => void };
+type ScrollApi = { scrollTo: (target: string | number | HTMLElement, offset?: number, immediate?: boolean) => void };
 const Ctx = createContext<ScrollApi>({ scrollTo: () => {} });
 export const useScrollTo = () => useContext(Ctx).scrollTo;
 
@@ -31,11 +31,12 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   }, [reduced]);
 
   const api: ScrollApi = {
-    scrollTo: (target, offset = 0) => {
+    scrollTo: (target, offset = 0, immediate = false) => {
       const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
-      if (lenis.current && el !== null) { lenis.current.scrollTo(el as HTMLElement | number, { offset, duration: 1.4 }); return; }
-      const y = typeof el === 'number' ? el : (el?.getBoundingClientRect().top ?? 0) + window.scrollY + offset;
-      window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+      if (el === null) return; // the section is not on this page
+      if (lenis.current) { lenis.current.scrollTo(el as HTMLElement | number, { offset, duration: 1.4, immediate, force: true }); return; }
+      const y = typeof el === 'number' ? el : el.getBoundingClientRect().top + window.scrollY + offset;
+      window.scrollTo({ top: y, behavior: reduced || immediate ? 'auto' : 'smooth' });
     },
   };
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

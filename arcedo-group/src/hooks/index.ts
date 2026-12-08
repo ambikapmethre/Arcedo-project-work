@@ -69,9 +69,10 @@ export function useCountUp(value: number, run: boolean, ms = 1600, instant = fal
   useEffect(() => {
     if (!run) return;
     if (instant) { setN(value); return; }
-    let raf = 0; const t0 = performance.now();
+    let raf = 0, t0 = -1;
     const tick = (t: number) => {
-      const p = Math.min(1, (t - t0) / ms);
+      if (t0 < 0) t0 = t; // start on the first frame, on the frame clock
+      const p = Math.min(1, Math.max(0, (t - t0) / ms));
       setN(Math.round(value * (1 - Math.pow(1 - p, 4))));
       if (p < 1) raf = requestAnimationFrame(tick);
     };

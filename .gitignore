@@ -31,6 +31,8 @@ _backup_html_v1_2026-11-27/
 *.MP4
 *.mov
 *.MOV
+# ...except the optimized hero videos the live site plays (src/sections/Hero/HeroA.tsx)
+!arcedo-group/public/media/video/*.mp4
 
 # Local tooling
 coverage/

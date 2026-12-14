@@ -7,7 +7,7 @@ import { navigate } from '../../router';
  * HERO: the drone showreel (client meeting: "drone video showreel hero with logo and key facts popping in")
  * Arcedo's own drone footage fills the hero, muted and looping (1920 px on desktop, 1280 px on phones; poster frame
  * first, so the page shows at once). Natural colour, with dark gradients only behind the words. The clip's caption is
- * the headline, centred and split at the centre line; the copy and buttons fade in, then the group's figures count up. No scroll pinning. Reduced motion: the poster
+ * the headline, centred and split at the centre line; the group's four figures sit under it for the whole film and count up once; the copy and buttons fade in. No scroll pinning. Reduced motion: the poster
  * frame only.
  */
 /* four figures (the full set is on Know Us): number, unit, a caps label, and an optional note */
@@ -30,14 +30,14 @@ function Figure({ s, run, reduced, i }: { s: Fig; run: boolean; reduced: boolean
   const n = useCountUp(s.value, go, 2000, reduced);
   const said = `${s.value}${s.plus ? '+' : ''}${s.unit ? ' ' + s.unit : ''} ${s.label}${s.note ? ', ' + s.note : ''}`;
   return (
-    <div className="hf group relative min-w-0 pt-[clamp(14px,2vh,20px)]" aria-label={said} role="group">
-      <p aria-hidden="true" className="num flex items-baseline whitespace-nowrap font-bold leading-none tracking-[-0.03em] text-blue-deep">
-        <span className="text-[clamp(2rem,1.3rem+1.5vw,3rem)]">{n}</span>
-        {s.plus && <span className="text-[clamp(1.4rem,1rem+0.9vw,2rem)] text-sun">+</span>}
-        {s.unit && <span className="ml-1.5 text-[clamp(0.95rem,0.8rem+0.4vw,1.2rem)] font-semibold tracking-normal text-blue">{s.unit}</span>}
+    <div className="hf hf--film group relative min-w-0 px-2 pt-[clamp(14px,2vh,20px)] text-center [text-shadow:0_1px_14px_rgba(0,0,0,.45)]" aria-label={said} role="group">
+      <p aria-hidden="true" className="num flex items-baseline justify-center whitespace-nowrap font-bold leading-none tracking-[-0.03em] text-white">
+        <span className="text-[clamp(1.9rem,1.2rem+1.7vw,3.1rem)]">{n}</span>
+        {s.plus && <span className="text-[clamp(1.3rem,1rem+0.9vw,2rem)] text-sun">+</span>}
+        {s.unit && <span className="ml-1.5 text-[clamp(0.95rem,0.8rem+0.4vw,1.2rem)] font-semibold tracking-normal text-white">{s.unit}</span>}
       </p>
-      <p aria-hidden="true" className="mt-2.5 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-blue-deep">{s.label}</p>
-      {s.note && <p aria-hidden="true" className="mt-1 text-[0.8rem] leading-snug text-blue-deep/60">{s.note}</p>}
+      <p aria-hidden="true" className="mt-2.5 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-white">{s.label}</p>
+      {s.note && <p aria-hidden="true" className="mx-auto mt-1 text-[0.78rem] leading-snug text-white/75 [text-wrap:balance]">{s.note}</p>}
     </div>
   );
 }
@@ -186,7 +186,7 @@ export function HeroA() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[5] bg-black/30" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-[5] h-40 bg-[linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0))]" />
 
-        <div ref={copy} className="wrap flex h-full flex-col items-center justify-center pb-[clamp(96px,14vh,140px)] pt-[calc(var(--header-h)+8px)] text-center max-[899px]:min-h-[64svh] max-[899px]:pb-14">
+        <div ref={copy} className="wrap flex h-full flex-col items-center justify-center pb-[clamp(96px,14vh,140px)] pt-[calc(var(--header-h)+8px)] text-center max-[899px]:min-h-[64svh] max-[899px]:pb-[96px]">
           {/* the clip on screen: one caption at a time, driven by the film's currentTime */}
           <p aria-hidden="true" className="hc grid w-full text-[clamp(1.75rem,0.9rem+3.1vw,3.9rem)] font-medium leading-[1.12] tracking-[-0.025em] [text-shadow:0_2px_24px_rgba(0,0,0,.4)] max-[480px]:text-[clamp(1.5rem,7.6vw,1.95rem)]">
             {CAPTIONS.map((c, i) => {
@@ -200,13 +200,10 @@ export function HeroA() {
               );
             })}
           </p>
-          {/* the supporting line for the clip on screen; it stays until the next clip's line replaces it */}
-          <p className="hl mt-[clamp(14px,2.2vh,22px)] grid w-full max-w-[52ch] text-[clamp(0.92rem,0.86rem+0.22vw,1.08rem)] leading-[1.55] text-white/85 [text-shadow:0_1px_12px_rgba(0,0,0,.5)]">
-            <span className="sr-only">Arcedo Group brings six clean energy companies together. We design, build, finance and run the solar, storage and EV charging systems that help organizations cut carbon emissions and reach net zero.</span>
-            {CAPTIONS.map((c, i) => (
-              <span key={c.line} aria-hidden="true" data-on={i === line || undefined} className="hl-item col-start-1 row-start-1 self-start">{c.line}</span>
-            ))}
-          </p>
+          {/* the group's four figures: the same over every clip of the film */}
+          <div ref={figures} className="rv mt-[clamp(28px,5vh,56px)] grid w-full max-w-[1180px] grid-cols-2 items-start gap-x-[clamp(16px,2.6vw,44px)] gap-y-7 sm:grid-cols-4" style={{ '--d': '700ms' } as React.CSSProperties}>
+            {FIGURES.map((s, i) => <Figure key={s.label} s={s} i={i} run={counting} reduced={reduced} />)}
+          </div>
         </div>
 
         {/* scene marker: which of the five clips is playing */}
@@ -231,8 +228,22 @@ export function HeroA() {
             </div>
           </div>
 
-          <div ref={figures} className="rv grid grid-cols-2 items-start gap-x-[clamp(20px,2.4vw,40px)] gap-y-7 py-[clamp(24px,3.8vh,40px)] sm:grid-cols-4" style={{ '--d': '700ms' } as React.CSSProperties}>
-            {FIGURES.map((s, i) => <Figure key={s.label} s={s} i={i} run={counting} reduced={reduced} />)}
+          {/* the group in two sentences: a lead line, the detail under it, and a way on to the story */}
+          <div className="rv grid items-center gap-x-[clamp(24px,3vw,56px)] gap-y-5 py-[clamp(26px,4vh,44px)] min-[1100px]:grid-cols-[1fr_auto]" style={{ '--d': '700ms' } as React.CSSProperties}>
+            <div className="border-l-2 border-sun pl-[clamp(16px,1.6vw,26px)]">
+              <p className="max-w-[34ch] text-[clamp(1.2rem,0.95rem+0.85vw,1.7rem)] font-semibold [text-wrap:balance] leading-[1.25] tracking-[-0.015em] text-blue-deep">
+                Arcedo Group brings <span className="text-sun">six clean energy companies</span> together.
+              </p>
+              <p className="mt-2.5 max-w-[62ch] text-[clamp(0.95rem,0.9rem+0.18vw,1.05rem)] leading-[1.6] text-ink-soft [text-wrap:pretty]">
+                We design, build, finance and run the solar, storage and EV charging systems that help organizations cut carbon emissions and reach net zero.
+              </p>
+            </div>
+            <a href="/know-us/" onClick={(e) => { e.preventDefault(); navigate('/know-us/'); }} className="group inline-flex items-center gap-3 justify-self-start whitespace-nowrap pl-[clamp(18px,1.6vw,28px)] text-[0.95rem] font-semibold text-blue-deep min-[1100px]:pl-0">
+              <span className="link-u">About Arcedo</span>
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-sun text-white transition-transform duration-500 group-hover:translate-x-1">
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+              </span>
+            </a>
           </div>
         </div>
       </div>

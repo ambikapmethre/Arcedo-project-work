@@ -319,9 +319,13 @@ export function FootprintGlobe({ points, arcs, selected, reduced, onPick, tintCo
       const el = labels.current[i]; if (!el) return;
       wp.copy(toVec(p.lat, p.lon)).applyEuler(g.rotation).normalize();
       el.style.opacity = i === selIdx && wp.dot(camDir) > 0.25 ? '1' : '0';
-      // flip the label to the left when it would run past the canvas edge
+      // the label sits right of its dot; it flips left when it would run past the canvas edge, and on small globes
+      // (phones) where it fits neither side it sits centred above the dot
       const sx = ((toVec(p.lat, p.lon).applyEuler(g.rotation).project(camera).x + 1) / 2) * state.size.width;
-      if (sx + 14 + el.offsetWidth > state.size.width - 6) el.setAttribute('data-flip', ''); else el.removeAttribute('data-flip');
+      const w = el.offsetWidth, W = state.size.width;
+      const right = sx + 14 + w <= W - 6, left = sx - 14 - w >= 6;
+      if (right || !left) el.removeAttribute('data-flip'); else el.setAttribute('data-flip', '');
+      if (!right && !left) el.setAttribute('data-up', ''); else el.removeAttribute('data-up');
     });
   });
 

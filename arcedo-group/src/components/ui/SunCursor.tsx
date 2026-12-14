@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 
 /*
- * The site cursor: a small sun.
- *  core    a glowing sun-orange core, glued to the pointer.
- *  corona  a ring of tapered rays that turns slowly and trails the core with a soft lag.
- *  hover   over anything clickable the rays open out, a warm halo fills in and the core draws in.
+ * The site cursor: the Arcedo logo sun, closed into a full circle.
+ *  sun     the logo's thick orange ring with eight rounded rays set apart from it (the logo shows half of them);
+ *          it trails the pointer with a soft lag, and its rays turn slowly.
+ *  core    a small dot glued to the exact pointer position, for precise aim.
+ *  hover   over anything clickable the sun grows, its rays open out and a warm glow fills the ring.
  *  press   the sun tightens; on release it sends out a ring of light.
  *  text    over text fields the native caret returns.
  * Desktop with a fine pointer only, and not under reduced motion (the static CSS sun cursor is the fallback).
@@ -12,12 +13,11 @@ import { useEffect, useRef } from 'react';
 const CLICKABLE = 'a, button, [role="button"], label, summary, select, .cursor-pointer, [data-cursor="pointer"]';
 const TEXT = 'input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]';
 
-/* 12 tapered rays, alternating long and short */
-const RAYS = Array.from({ length: 12 }, (_, k) => {
-  const a = (k * 30 * Math.PI) / 180, long = k % 2 === 0;
-  const r0 = 11, r1 = long ? 19 : 15.5, w = long ? 0.13 : 0.1;
-  const p = (r: number, d: number) => `${(24 + r * Math.cos(a + d)).toFixed(2)} ${(24 + r * Math.sin(a + d)).toFixed(2)}`;
-  return `M${p(r0, -w)} L${p(r1, 0)} L${p(r0, w)} Z`;
+/* eight rays at 45°, turned a little off the axes as in the logo */
+const RAYS = Array.from({ length: 8 }, (_, k) => {
+  const a = ((k * 45 - 5) * Math.PI) / 180;
+  const p = (r: number) => `${(24 + r * Math.cos(a)).toFixed(2)} ${(24 + r * Math.sin(a)).toFixed(2)}`;
+  return `M${p(12.2)} L${p(16.4)}`;
 });
 
 export function SunCursor() {
@@ -65,7 +65,7 @@ export function SunCursor() {
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
       const k = 1 - Math.exp(-dt * 16), ks = 1 - Math.exp(-dt * 14);
       p.x += (m.x - p.x) * k; p.y += (m.y - p.y) * k;
-      const target = down ? 0.78 : hover ? 1.55 : 1;
+      const target = down ? 0.8 : hover ? 1.25 : 1;
       s += (target - s) * ks;
       c.style.transform = `translate3d(${m.x}px, ${m.y}px, 0)`;
       r.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) scale(${s.toFixed(3)})`;
@@ -90,9 +90,9 @@ export function SunCursor() {
     <div aria-hidden="true" className="sun-cursor-layer">
       <div ref={corona} className="sun-cursor-corona" style={{ opacity: 0 }}>
         <svg viewBox="0 0 48 48" width="48" height="48">
-          <circle className="halo" cx="24" cy="24" r="17" />
+          <circle className="halo" cx="24" cy="24" r="7.6" />
           <g className="rays">{RAYS.map((d, k) => <path key={k} d={d} />)}</g>
-          <circle className="rim" cx="24" cy="24" r="8.5" />
+          <circle className="ring" cx="24" cy="24" r="7.6" />
         </svg>
       </div>
       <div ref={core} className="sun-cursor-core" style={{ opacity: 0 }}><span /></div>

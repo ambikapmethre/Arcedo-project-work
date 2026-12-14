@@ -154,7 +154,7 @@ export function Header() {
               <X size={20} aria-hidden="true" /><span className="sr-only">Close menu</span>
             </button>
           </div>
-          <nav aria-label="Mobile" className="wrap flex-1 overflow-y-auto pb-10 pt-4">
+          <nav aria-label="Mobile" className="wrap min-h-0 flex-1 overflow-y-auto overscroll-contain pb-10 pt-4">
             <Link to="/" className="block border-b border-white/10 py-4 text-2xl font-bold tracking-tight">Home</Link>
             <MobileGroup title="Know Us">
               {knowUsLinks.map((l) => <Link key={l.to} to={l.to} className="block py-2.5 text-lg font-semibold">{l.label}</Link>)}

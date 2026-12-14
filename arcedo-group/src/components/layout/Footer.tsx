@@ -120,7 +120,7 @@ function FooterCol({ title, children }: { title: string; children: React.ReactNo
   return (
     <div>
       <p className="label text-white/55">{title}</p>
-      <ul className="mt-3.5 space-y-2 text-[0.94rem] text-white/90">{children}</ul>
+      <ul className="ft-list mt-3.5 space-y-2 text-[0.94rem] text-white/90">{children}</ul>
     </div>
   );
 }

@@ -814,3 +814,7 @@
   .nw-story:not(.nw-story--lead) .nw-place { font-size: .72rem; gap: 6px; padding: 8px; text-align: center; }
   .nw-story:not(.nw-story--lead) .nw-place svg { width: 20px; height: 20px; }
 }
+
+/* phones: text links ("Visit suryon.in", "See all projects") get a 44px tap height */
+@media (max-width: 767px) { .bz-link { min-height: 44px; } }
+

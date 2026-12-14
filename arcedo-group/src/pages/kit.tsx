@@ -152,8 +152,8 @@ export function Figures({ items, source, tone = 'blue' }: { items: { value: stri
 /** A data table that scrolls sideways on phones. */
 export function Table({ head, rows, caption }: { head: string[]; rows: ReactNode[][]; caption?: string }) {
   return (
-    <Reveal className="overflow-x-auto rounded-[22px] bg-white ring-1 ring-[rgba(153,192,249,.6)]">
-      <table className="w-full min-w-[640px] border-collapse text-left text-[0.95rem]">
+    <Reveal className="kt overflow-x-auto rounded-[22px] bg-white ring-1 ring-[rgba(153,192,249,.6)]">
+      <table className="w-full border-collapse text-left text-[0.95rem] sm:min-w-[640px]">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
           <tr className="bg-[#0262a6] text-white">{head.map((h) => <th key={h} scope="col" className="px-5 py-4 text-[0.82rem] font-semibold">{h}</th>)}</tr>
@@ -161,7 +161,7 @@ export function Table({ head, rows, caption }: { head: string[]; rows: ReactNode
         <tbody>
           {rows.map((r, i) => (
             <tr key={i} className="border-t border-[rgba(153,192,249,.5)] transition-colors hover:bg-paper">
-              {r.map((c, j) => j === 0 ? <th key={j} scope="row" className="px-5 py-4 align-top font-semibold text-ink">{c}</th> : <td key={j} className="px-5 py-4 align-top text-ink-soft">{c}</td>)}
+              {r.map((c, j) => j === 0 ? <th key={j} scope="row" className="px-5 py-4 align-top font-semibold text-ink">{c}</th> : <td key={j} data-label={head[j]} data-empty={c === '' || c == null ? '' : undefined} className="px-5 py-4 align-top text-ink-soft">{c}</td>)}
             </tr>
           ))}
         </tbody>

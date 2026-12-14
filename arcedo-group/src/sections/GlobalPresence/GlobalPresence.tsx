@@ -168,8 +168,17 @@ export function GlobalPresence() {
     <div key={step.key} className="gfp-card" aria-live="polite">
       <p className="label text-[0.62rem] text-sun">{hq || (m.hub && r.id !== 'india') ? `${m.hub!.role} · since ${m.hub!.since}` : r.status === 'office' && !isIndia ? 'Office and projects' : 'Projects and clients'}</p>
       <h3 className="mt-2 flex items-center gap-3 text-[clamp(1.8rem,1.3rem+1.2vw,2.6rem)] font-bold leading-none tracking-[-0.02em]">{m.hub && <Flag id={r.id} />}{hq ? 'Hyderabad' : r.name}</h3>
-      <p className="num mt-5 text-[clamp(2rem,1.5rem+1.4vw,2.9rem)] font-bold leading-none tabular-nums tracking-[-0.03em] text-white/25">{fmtTime(now, m.tz)}</p>
-      <p className="mt-2 text-[0.74rem] text-white/50">Local time · {fmtOffset(now, m.tz)}</p>
+      {r.id === 'india' ? (
+        <>
+          <p className="num mt-5 text-[clamp(2rem,1.5rem+1.4vw,2.9rem)] font-bold leading-none tabular-nums tracking-[-0.03em] text-white">500<span className="text-sun">+ MW</span></p>
+          <p className="mt-2 text-[0.74rem] text-white/50">Installed</p>
+        </>
+      ) : (
+        <>
+          <p className="num mt-5 text-[clamp(2rem,1.5rem+1.4vw,2.9rem)] font-bold leading-none tabular-nums tracking-[-0.03em] text-white/25">{fmtTime(now, m.tz)}</p>
+          <p className="mt-2 text-[0.74rem] text-white/50">Local time · {fmtOffset(now, m.tz)}</p>
+        </>
+      )}
       <div className="mt-5 border-t border-white/12 pt-5">
         <p className="max-w-[40ch] text-[0.95rem] leading-relaxed text-white/80">{hq ? 'Arcedo Group head office, in Madhapur, Hyderabad, Telangana.' : isIndia ? 'Projects across Maharashtra, Karnataka, Tamil Nadu, Telangana, Odisha, Kerala, Delhi NCR and more.' : r.note}</p>
         {office && !isIndia && (
@@ -182,7 +191,7 @@ export function GlobalPresence() {
   );
 
   const stage = (
-    <div ref={viewRef} className="relative mx-auto aspect-square h-full max-h-full w-auto max-w-full">
+    <div ref={viewRef} className="relative mx-auto aspect-square h-full max-h-full w-auto max-w-full max-lg:h-auto max-lg:w-full">
       {/* measured dial (rotates so the selected longitude sits at the top) */}
       <svg aria-hidden="true" viewBox="0 0 200 200" className="pointer-events-none absolute inset-0 h-full w-full">
         <g style={{ transform: `rotate(${-shown.lon}deg)`, transformOrigin: '100px 100px', transition: reduced ? 'none' : 'transform 1.1s cubic-bezier(.65,0,.35,1)' }}>
@@ -199,7 +208,7 @@ export function GlobalPresence() {
       <div className="absolute inset-[7%] overflow-hidden rounded-full [clip-path:circle(50%)]">
         <SceneCanvas className="absolute inset-0" active={inView} mode="dusk" camera={{ position: [0, 0, 6.2], fov: 38, near: 0.1, far: 50 }}
           label="Globe marking Arcedo offices in Hyderabad, Dubai and Raleigh and project countries Oman and Saudi Arabia"
-          fallback={<div className="grid h-full place-items-center"><div className="aspect-square h-[88%] rounded-full bg-[radial-gradient(circle_at_35%_35%,#0262a6,#0262a6_70%)]" /></div>}>
+          fallback={<div className="grid h-full place-items-center"><div className="relative aspect-square h-[92%] overflow-hidden rounded-full bg-[radial-gradient(circle_at_34%_30%,#1D75B9,#0B79BF_55%,#0262A6)] shadow-[inset_0_0_0_1px_rgba(153,192,249,.35)]"><span className="absolute inset-0 bg-[radial-gradient(rgba(153,192,249,.55)_1px,transparent_1.6px)] [background-size:9px_9px]" /></div></div>}>
           <color attach="background" args={['#0262a6']} />
           <Suspense fallback={null}>
             <FootprintGlobe points={points} arcs={arcs} selected={r.id} reduced={reduced} onPick={(id) => pick(id === 'india' ? 'hyd' : id)} tintCountry={!hq} selLabel={selLabel} view={view} />
@@ -236,7 +245,7 @@ export function GlobalPresence() {
       ) : (
         <div className="wrap">
           {header}
-          <div className="mx-auto mt-14 aspect-square w-full max-w-[520px]">{stage}</div>
+          <div className="mx-auto mt-14 w-full max-w-[520px]">{stage}</div>
           <div className="mt-8 grid gap-10 md:grid-cols-2">{list}{detail}</div>
         </div>
       )}

@@ -253,7 +253,7 @@ export function SolarEpcPage() {
           { cap: '40 MWp', title: 'project management and quality control', meta: 'Sattva Infra · India · consultancy' },
           { cap: '650 kWp', title: 'car-park deck solar', meta: 'Campus of a multinational technology company · India · 2019' },
         ]} />
-        <Reveal><p className="mt-8 text-[1.05rem] font-semibold text-blue-deep">Clients include Capgemini, Greenko, Sattva, Kirloskar and CleanMax.</p></Reveal>
+        <Reveal><p className="mt-8 text-[1.05rem] font-semibold text-blue-deep">Clients include Capgemini, Greenko, Sattva and Kirloskar.</p></Reveal>
       </BzSection>
 
       <BzFaq items={[

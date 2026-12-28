@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Building2, CalendarDays, FileText, DraftingCompass, Globe, MapPin, Ruler, ShieldCheck, Sun, Users, Wrench } from 'lucide-react';
 import { Arrow, Reveal, RevealHeading } from '../components/ui';
-import { assets } from '../data/assets';
 import { Link } from '../router';
 import { companies } from '../data/companies';
 import { Cards, Figures, InquirySection, PageHero, Section, Split, Steps, Table, Callout } from './kit';
@@ -52,9 +51,9 @@ const JOURNEY_ROWS = [
 const COUNTRIES = ['India', 'United Arab Emirates', 'Oman', 'Saudi Arabia', 'United States'];
 const OFFICES = [{ city: 'Hyderabad', note: 'Head office' }, { city: 'Dubai', note: 'United Arab Emirates' }, { city: 'Raleigh', note: 'North Carolina' }];
 const PRINCIPLES = [
-  { icon: Users, image: 'teamSiteReview' as const, title: 'One accountable team', text: 'The engineers who design your system work with the team that builds it, and with the team that runs it after handover.' },
-  { icon: Ruler, image: 'stageDesign' as const, title: 'Engineering first', text: 'Every design is modeled and simulated before anything is ordered.' },
-  { icon: ShieldCheck, image: 'stageBuild' as const, title: 'Global standards', text: 'Our management systems are certified to ISO 9001, ISO 14001 and ISO 45001.' },
+  { icon: Users, title: 'One accountable team', text: 'The engineers who design your system work with the team that builds it, and with the team that runs it after handover.' },
+  { icon: Ruler, title: 'Engineering first', text: 'Every design is modeled and simulated before anything is ordered.' },
+  { icon: ShieldCheck, title: 'Global standards', text: 'Our management systems are certified to ISO 9001, ISO 14001 and ISO 45001.' },
 ];
 
 /* section heading in the site style: dark words, orange accent */
@@ -133,12 +132,12 @@ function useWiden<T extends HTMLElement>() {
 
 
 
-/* who we work for; each paired with a photograph of our own work (decorative, no client logos) */
-const CLIENT_TYPES: { name: string; img: keyof typeof assets }[] = [
-  { name: 'Global corporations', img: 'projectCapgeminiMumbai' },
-  { name: 'Manufacturers', img: 'rooftopSolar' },
-  { name: 'Technology campuses', img: 'projectCarparkBbsr' },
-  { name: 'Public-sector bodies', img: 'floatingWalkway' },
+/* who we work for (brand panels: every photograph on the site is used once only) */
+const CLIENT_TYPES: { name: string }[] = [
+  { name: 'Global corporations' },
+  { name: 'Manufacturers' },
+  { name: 'Technology campuses' },
+  { name: 'Public-sector bodies' },
 ];
 
 /* vision and mission as one composition: a tall photograph beside the two statements, vision on light, mission on blue */
@@ -149,8 +148,8 @@ function VisionMission() {
         <AbHead id="ab-vm" title="Our vision" accent="and mission" />
         <div className="ab-vmx mt-[clamp(32px,4vw,56px)]">
           <Reveal className="ab-vmx-photo">
-            <div className="rv-mask h-full"><img src={assets.rooftopSunrise.src} alt={assets.rooftopSunrise.alt} loading="lazy" className="h-full w-full object-cover" /></div>
-            <img src="/brand-mark.webp" alt="" aria-hidden="true" className="absolute bottom-6 left-6 h-9 w-9 opacity-90" />
+            <div className="rv-mask relative h-full"><span aria-hidden="true" className="brand-fill absolute inset-0" /></div>
+            <span aria-hidden="true" className="absolute inset-0 grid place-items-center"><img src="/brand-mark.webp" alt="" className="w-[38%] max-w-[180px] opacity-90" /></span>
           </Reveal>
           <Reveal delay={120} className="ab-vmx-tile ab-vmx-tile--vision">
             <div className="flex items-start justify-between gap-6">
@@ -176,7 +175,7 @@ function VisionMission() {
 export function AboutPage() {
   return (
     <>
-      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'About Arcedo' }]} title="Engineering a cleaner" accent="energy future" image="teamSunset"
+      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'About Arcedo' }]} title="Engineering a cleaner" accent="energy future" image="hindwareFacility"
         lead="Arcedo Group helps organizations decarbonize with clean energy that is designed, built, financed and run by one accountable team. Our journey started in 2016, and today we work in five countries."
         ctas={[{ label: 'Explore our solutions', to: '/business-solutions/' }, { label: 'Contact us', to: '/contact-us/' }]}
         facts="500+ MW installed · 650+ MW engineering consultancy · 110+ MW under operations and maintenance" />
@@ -193,8 +192,7 @@ export function AboutPage() {
               </Reveal>
             </div>
             <figure className="ab-who-fig group lg:col-span-6">
-              <Reveal className="ab-who-main"><div className="rv-mask h-full overflow-hidden rounded-[28px]"><img src={assets.campusWide.src} alt={assets.campusWide.alt} loading="lazy" className="h-full w-full object-cover" /></div></Reveal>
-              <Reveal delay={220} className="ab-who-inset"><img src={assets.operations.src} alt={assets.operations.alt} loading="lazy" className="h-full w-full object-cover" /></Reveal>
+              <Reveal className="ab-who-main"><div className="rv-mask relative grid h-full place-items-center overflow-hidden rounded-[28px]"><span aria-hidden="true" className="brand-fill absolute inset-0" /><img src="/brand-group-light.webp" alt="" aria-hidden="true" className="relative w-[58%] max-w-[340px]" /></div></Reveal>
               <Reveal delay={360} className="ab-who-badge">
                 <p className="num text-[clamp(2rem,1.6rem+1vw,2.6rem)] font-bold leading-none tracking-[-0.04em] text-blue-deep">10<span className="text-sun">+</span></p>
                 <p className="mt-1.5 text-[0.82rem] font-medium text-ink-soft">years · since 2016</p>
@@ -210,7 +208,7 @@ export function AboutPage() {
             <ul aria-label="Our clients include" className="grid grid-cols-2 gap-3 lg:col-span-7">
               {CLIENT_TYPES.map((c, i) => (
                 <Reveal as="li" key={c.name} delay={i * 80} className="ab-who-client">
-                  <img src={assets[c.img].src} alt="" loading="lazy" className="ab-who-client-img" />
+                  <span aria-hidden="true" className="brand-fill ab-who-client-img" />
                   <span aria-hidden="true" className="ab-who-client-shade" />
                   <span aria-hidden="true" className="num relative text-[0.8rem] font-semibold text-white/80">{String(i + 1).padStart(2, '0')}</span>
                   <span className="relative mt-auto block text-[clamp(1.05rem,.9rem+.5vw,1.4rem)] font-semibold leading-tight tracking-[-0.01em] text-white">{c.name}</span>
@@ -265,7 +263,7 @@ export function AboutPage() {
           <dl className="ab-bento mt-[clamp(32px,4vw,52px)]">
             {/* the headline figure, over a photograph of the work */}
             <Reveal className="ab-stat ab-stat--hero">
-              <img src={assets.heroAerialSmall.src} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+              <span aria-hidden="true" className="brand-fill absolute inset-0 -z-20" />
               <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(200deg,rgba(2,98,166,.25)_0%,rgba(2,98,166,.75)_55%,rgba(2,98,166,.95)_100%)]" />
               <span className="ab-stat-icon"><Sun aria-hidden="true" size={22} /></span>
               <div className="mt-auto flex flex-col-reverse">
@@ -330,7 +328,7 @@ export function AboutPage() {
       <section aria-labelledby="ab-where" className="ab-sec bg-[#F3F8FE]">
         <div className="wrap">
           <Reveal className="relative isolate overflow-hidden rounded-[32px] text-white">
-            <img src={assets.heroTopDown.src} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+            <span aria-hidden="true" className="brand-fill absolute inset-0 -z-20" />
             <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(2,98,166,.96)_0%,rgba(2,98,166,.88)_45%,rgba(11,121,191,.45)_100%)] max-lg:bg-[rgba(2,98,166,.9)]" />
             <div className="grid gap-10 p-[clamp(28px,4.4vw,72px)] lg:grid-cols-12">
               <div className="lg:col-span-7">
@@ -365,10 +363,10 @@ export function AboutPage() {
         <div className="wrap">
           <AbHead id="ab-how" title="How we" accent="work" />
           <ol className="mt-[clamp(32px,4vw,52px)] grid gap-4 md:grid-cols-3">
-            {PRINCIPLES.map(({ icon: Icon, image, title, text }, i) => (
+            {PRINCIPLES.map(({ icon: Icon, title, text }, i) => (
               <Reveal as="li" key={title} delay={i * 100} className="ab-pr group">
                 <figure className="ab-pr-img">
-                  <img src={assets[image].src} alt={assets[image].alt} loading="lazy" className="h-full w-full object-cover" />
+                  <span aria-hidden="true" className="brand-fill absolute inset-0" />
                   <span aria-hidden="true" className="num absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[0.8rem] font-bold text-blue-deep backdrop-blur-sm">{String(i + 1).padStart(2, '0')}</span>
                 </figure>
                 <div className="relative px-[clamp(22px,2.2vw,30px)] pb-[clamp(24px,2.4vw,32px)]">
@@ -416,7 +414,7 @@ export function LeadershipPage() {
   const band = useWiden<HTMLDivElement>();
   return (
     <>
-      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'About Arcedo', to: '/know-us/' }, { label: 'Leadership' }]} title="Engineers leading the" accent="energy transition" image="teamSiteReview"
+      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'About Arcedo', to: '/know-us/' }, { label: 'Leadership' }]} title="Engineers leading the" accent="energy transition" image="gadwalStructure"
         lead="Arcedo Group is led by the four engineers who started it. Each brings around 15 years in solar and clean energy, and together they have grown the group to 300+ people in five countries."
         ctas={[{ label: 'Talk to our team', to: '/contact-us/' }, { label: 'See careers', to: '/know-us/careers/' }]} />
 
@@ -466,7 +464,7 @@ export function LeadershipPage() {
       {/* THE TEAM BEHIND THEM: a photograph that widens as it scrolls in */}
       <section aria-labelledby="ld-team" className="relative bg-[#F3F8FE] pb-[clamp(64px,7vw,112px)]">
         <div ref={band} className="xp relative isolate flex min-h-[clamp(460px,62vh,640px)] items-end overflow-hidden text-white">
-          <img src={assets.monitoringRoom.src} alt={assets.monitoringRoom.alt} loading="lazy" className="xp-img absolute inset-0 -z-20 h-full w-full object-cover" />
+          <span aria-hidden="true" className="brand-fill absolute inset-0 -z-20" />
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(2,98,166,.94)_0%,rgba(2,98,166,.72)_45%,rgba(2,98,166,.15)_100%)] max-md:bg-[linear-gradient(0deg,rgba(2,98,166,.95)_30%,rgba(2,98,166,.35))]" />
           <div className="wrap grid gap-8 py-[clamp(40px,6vw,88px)] lg:grid-cols-12">
             <div className="lg:col-span-6">
@@ -512,7 +510,7 @@ export function SustainabilityPage() {
   const band = useWiden<HTMLDivElement>();
   return (
     <>
-      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'About Arcedo', to: '/know-us/' }, { label: 'Sustainability and ESG' }]} title="Sustainability and" accent="ESG at Arcedo" image="groundMount"
+      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'About Arcedo', to: '/know-us/' }, { label: 'Sustainability and ESG' }]} title="Sustainability and" accent="ESG at Arcedo" image="gadwalGround"
         lead="Clean energy is what we deliver. This page shows how we run our own business: the environmental, social and governance (ESG) standards we work to, so clients, partners and investors can check them."
         ctas={[{ label: 'Request our ESG documents', to: '#documents' }, { label: 'Explore our solutions', to: '/business-solutions/' }]} />
 
@@ -532,7 +530,7 @@ export function SustainabilityPage() {
       {/* OUR IMPACT: the photograph widens to the screen edges; figures count up */}
       <section aria-labelledby="su-impact" className="bg-white">
         <div ref={band} className="xp relative isolate overflow-hidden text-white">
-          <img src={assets.floatingArray.src} alt={assets.floatingArray.alt} loading="lazy" className="xp-img absolute inset-0 -z-20 h-full w-full object-cover" />
+          <span aria-hidden="true" className="brand-fill absolute inset-0 -z-20" />
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(2,98,166,.9)_0%,rgba(2,98,166,.62)_45%,rgba(2,98,166,.92)_100%)]" />
           <div className="wrap py-[clamp(64px,8vw,128px)]">
             <div className="grid items-end gap-6 lg:grid-cols-12">
@@ -588,8 +586,9 @@ export function SustainabilityPage() {
 
       {/* SAFETY: photograph to the screen edge */}
       <section aria-labelledby="su-safe" className="su-safe bg-white">
-        <figure className="su-safe-photo">
-          <img src={assets.stageBuild.src} alt={assets.stageBuild.alt} loading="lazy" className="h-full w-full object-cover" />
+        <figure className="su-safe-photo relative">
+          <span aria-hidden="true" className="brand-fill block h-full w-full" />
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center"><img src="/brand-mark.webp" alt="" className="w-[30%] max-w-[160px] opacity-90" /></span>
         </figure>
         <div className="su-safe-text">
           <KHead id="su-safe" title="Safety on" accent="every site" />
@@ -654,13 +653,13 @@ function LoopFigure() {
         <path d="M 49 1.4 l 2.6 1.6 l -2.6 1.6" className="su-loop-arrow" />
         <path d="M 51 95.4 l -2.6 1.6 l 2.6 1.6" className="su-loop-arrow" />
       </svg>
-      <figure className="su-loop-photo">
-        <img src={assets.ecoloopIllustrative.src} alt={assets.ecoloopIllustrative.alt} loading="lazy" className="h-full w-full object-cover" />
+      <figure className="su-loop-photo relative">
+        <span aria-hidden="true" className="brand-fill block h-full w-full" />
+        <span aria-hidden="true" className="absolute inset-0 grid place-items-center"><img src="/brand-mark.webp" alt="" className="w-[34%] opacity-90" /></span>
       </figure>
       <ul aria-label="Materials recovered">
         {MATERIALS.map((m, i) => <li key={m} className={`su-mat su-mat--${i}`} style={{ '--i': i } as CSSProperties}><span aria-hidden="true" className="h-2 w-2 rounded-full bg-sun" />{m}</li>)}
       </ul>
-      <p className="absolute -bottom-9 left-1/2 -translate-x-1/2 whitespace-nowrap text-[0.76rem] text-ink-soft">Illustrative image</p>
     </div>
   );
 }
@@ -669,7 +668,7 @@ function LoopFigure() {
 export function CareersPage() {
   return (
     <>
-      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'About Arcedo', to: '/know-us/' }, { label: 'Careers' }]} title="Build a career in" accent="clean energy" image="technicianSunset"
+      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'About Arcedo', to: '/know-us/' }, { label: 'Careers' }]} title="Build a career in" accent="clean energy" image="floatingWalkway"
         lead="Join 300+ people who design, build and run clean energy systems that help organizations cut carbon emissions, across five countries."
         ctas={[{ label: 'See open roles', to: '#open-roles' }, { label: 'Send your CV', to: 'mailto:info@arcedo.net?subject=Careers' }]} />
 
@@ -731,7 +730,7 @@ export function CareersPage() {
       </Section>
 
       <Section title="Life at" accent="Arcedo" tone="white">
-        <Split image="teamSiteReview">
+        <Split>
           <p>Work here combines time in the office with time on site, alongside people who care about getting clean energy right.</p>
         </Split>
       </Section>

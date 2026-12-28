@@ -59,7 +59,7 @@ export function BzHero({ crumbs, logo, logoAlt, title, accent, lead, image, layo
   layout?: 'bleed' | 'frame' | 'wide' | 'home'; cta?: { label: string; to: string }; cta2?: { label: string; to: string }; facts?: Fact[]; caption?: string;
 }) {
   const a = assets[image];
-  const cap = caption ?? (a.kind === 'stock' ? 'Illustrative image' : undefined);
+  const cap = caption;
   const text = (
     <>
       <nav aria-label="Breadcrumb" className="bzh-crumbs">
@@ -180,21 +180,22 @@ export function BzSection({ id, tone = 'white', children, className = '', bg }: 
   );
 }
 
-/** A photograph block. Stock images always carry the "Illustrative image" label. */
-export function BzPhoto({ image, ratio = 'wide', className = '' }: { image: AssetKey; ratio?: 'wide' | 'cine' | 'tall' | 'card' | 'pano'; className?: string }) {
+/** A photograph block (real photography only; renders nothing without one). */
+export function BzPhoto({ image, ratio = 'wide', className = '' }: { image?: AssetKey; ratio?: 'wide' | 'cine' | 'tall' | 'card' | 'pano'; className?: string }) {
+  if (!image) return null;
   const a = assets[image];
   return (
     <Reveal className={`bzph-wrap ${className}`}>
       <figure className={`bzph bzph--${ratio}`}>
         <img src={a.src} alt={a.alt} loading="lazy" decoding="async" />
-        {a.kind === 'stock' && <figcaption>Illustrative image</figcaption>}
       </figure>
     </Reveal>
   );
 }
 
 /** Content beside a photograph that stays in view while the content scrolls. */
-export function BzAside({ image, children, reverse }: { image: AssetKey; children: ReactNode; reverse?: boolean }) {
+export function BzAside({ image, children, reverse }: { image?: AssetKey; children: ReactNode; reverse?: boolean }) {
+  if (!image) return <div className="bzas-body bzas-body--solo">{children}</div>;
   return (
     <div className={`bzas${reverse ? ' bzas--rev' : ''}`}>
       <div className="bzas-fig"><BzPhoto image={image} ratio="tall" /></div>
@@ -281,7 +282,6 @@ export function BzExplorer({ items, reverse }: { items: ExploreItem[]; reverse?:
           {items.map((it, i) => (
             <p key={it.title} className={`bze-cap-i${on === i ? ' is-on' : ''}`}>
               <span className="num">{String(i + 1).padStart(2, '0')}</span>{it.title}
-              {it.image && assets[it.image].kind === 'stock' && <em>Illustrative image</em>}
             </p>
           ))}
         </div>
@@ -313,12 +313,12 @@ export function BzFigures({ items, light }: { items: Fact[]; light?: boolean }) 
 }
 
 /* ------------------------------------------------------------------ full-bleed photograph band */
-export function BzBand({ id, image, caption, children, align = 'left' }: { id?: string; image: AssetKey; caption?: string; children: ReactNode; align?: 'left' | 'right' }) {
-  const a = assets[image];
-  const cap = caption ?? (a.kind === 'stock' ? 'Illustrative image' : undefined);
+export function BzBand({ id, image, caption, children, align = 'left' }: { id?: string; image?: AssetKey; caption?: string; children: ReactNode; align?: 'left' | 'right' }) {
+  const a = image ? assets[image] : undefined;
+  const cap = caption;
   return (
-    <section id={id} aria-labelledby={id ? `${id}-t` : undefined} className={`bzb bzb--${align}`}>
-      <img src={a.src} alt={a.alt} loading="lazy" className="bzb-img" />
+    <section id={id} aria-labelledby={id ? `${id}-t` : undefined} className={`bzb bzb--${align}${a ? '' : ' bzb--brand'}`}>
+      {a && <img src={a.src} alt={a.alt} loading="lazy" className="bzb-img" />}
       <span aria-hidden="true" className="bzb-shade" />
       <div className="wrap bzb-in"><Reveal className="bzb-card">{children}</Reveal></div>
       {cap && <p className="bzb-cap">{cap}</p>}
@@ -381,11 +381,10 @@ export function BzRelated({ current }: { current: string }) {
         </div>
         <ul className="bzx">
           {others.map((c, i) => {
-            const a = assets[c.photo];
             return (
               <Reveal as="li" key={c.id} delay={i * 70} className="bzx-i">
                 <Link to={c.route} className="bzx-a">
-                  <span className="bzx-ph"><img src={a.src} alt="" loading="lazy" /></span>
+                  <span className="bzx-ph bzx-ph--logo"><img src={c.logo} alt="" loading="lazy" /></span>
                   <span className="bzx-body">
                     <span className="bzx-name">{c.name}</span>
                     <span className="bzx-role">{MENU[c.id]}</span>

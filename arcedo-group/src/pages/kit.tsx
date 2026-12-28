@@ -56,7 +56,7 @@ export function PageHero({ crumbs, title, accent, lead, ctas = [], facts, image,
         {(facts || caption) && (
           <Reveal delay={550} className="mt-10 flex flex-col gap-3 border-t border-white/20 pt-5 text-[0.9rem] md:flex-row md:items-end md:justify-between">
             {facts && <p className="font-semibold text-white">{facts}</p>}
-            <p className="text-[0.75rem] text-white/70 md:max-w-[44ch] md:text-right">{caption ?? `${a.alt}${a.kind === 'stock' ? ' · illustrative image' : ''}`}</p>
+            <p className="text-[0.75rem] text-white/70 md:max-w-[44ch] md:text-right">{caption ?? a.alt}</p>
           </Reveal>
         )}
       </div>
@@ -228,13 +228,14 @@ export function YearList({ items, tone = 'paper', layout = 'grid' }: { items: { 
 }
 
 /** Text beside a real photograph. */
-export function Split({ image, caption, children, flip }: { image: AssetKey; caption?: string; children: ReactNode; flip?: boolean }) {
+export function Split({ image, caption, children, flip }: { image?: AssetKey; caption?: string; children: ReactNode; flip?: boolean }) {
+  if (!image) return <Reveal className="max-w-[68ch] space-y-4 text-[1.02rem] leading-relaxed text-ink-soft">{children}</Reveal>;
   const a = assets[image];
   return (
     <div className={`grid items-center gap-[clamp(28px,4vw,64px)] lg:grid-cols-2 ${flip ? 'lg:[&>figure]:order-2' : ''}`}>
       <figure>
         <Reveal><div className="rv-mask overflow-hidden rounded-[24px]"><img src={a.src} alt={a.alt} loading="lazy" className="aspect-[4/3] w-full object-cover" /></div></Reveal>
-        <figcaption className="mt-3 text-[0.78rem] text-ink-soft">{caption ?? `${a.alt}${a.kind === 'stock' ? ' · illustrative image' : ''}`}</figcaption>
+        <figcaption className="mt-3 text-[0.78rem] text-ink-soft">{caption ?? a.alt}</figcaption>
       </figure>
       <Reveal className="space-y-4 text-[1.02rem] leading-relaxed text-ink-soft">{children}</Reveal>
     </div>

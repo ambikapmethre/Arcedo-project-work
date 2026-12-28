@@ -22,7 +22,7 @@ const BIZ = (id: string): Biz => {
   return { id, n: String(ORDER_IDS.indexOf(id) + 1).padStart(2, '0'), name: f.name, role: f.role, text: f.text, logo: f.logo, route: c.route };
 };
 /* A S MENA (our UAE company) sits fifth, after Storen, as on profile slide 18; its logo is the group mark with "A S MENA SESI LLC" below */
-const AS_MENA: Biz = { id: 'as-mena', n: '', name: 'A S MENA Solar Energy Systems Installation LLC', role: 'UAE', text: 'Our UAE company, in Business Bay, Dubai.', logo: '/brands/as-mena.webp', route: '/contact-us/' };
+const AS_MENA: Biz = { id: 'as-mena', n: '', name: 'A S MENA Solar Energy Systems Installation LLC', role: 'UAE', text: 'Our UAE company, in Dubai Investment Park, Dubai.', logo: '/brands/as-mena.webp', route: '/contact-us/' };
 const A_IDS = ['arcedo-systems', 'suryon', 'alt-plus', 'storen', 'as-mena', 'vigor-ev', 'ecoloop'];
 const BIZ_A = (id: string): Biz => (id === 'as-mena' ? AS_MENA : BIZ(id));
 /* every logo carries the same visual weight: equal area, whatever its shape (width / height of the artwork) */

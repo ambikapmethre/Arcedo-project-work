@@ -16,7 +16,7 @@ export type Company = {
   image?: AssetKey; // real photography only; omitted where none exists yet
   logo: string;      // official logo, extracted from the V6 profile PPT (public/brands)
   status: 'operating' | 'planned';
-  photo: AssetKey;   // ecosystem showcase image
+  photo?: AssetKey;   // ecosystem showcase image
   photoNote: string; // what the photo shows (never presented as something it is not)
 };
 
@@ -32,9 +32,7 @@ export const companies: Company[] = [
     route: '/business-solutions/solar-epc/',
     logo: '/brands/arcedo-systems.webp',
     status: 'operating',
-    photo: 'rooftopSolar',
     photoNote: 'Rooftop solar plant, Karnataka · Arcedo Systems project',
-    image: 'solarEpc',
   },
   {
     id: 'suryon',
@@ -47,9 +45,7 @@ export const companies: Company[] = [
     route: '/business-solutions/residential-solar/',
     logo: '/brands/suryon.webp',
     status: 'operating',
-    photo: 'residentialRooftop',
     photoNote: 'Elevated rooftop structure on a home, Hyderabad',
-    image: 'residentialRooftop',
   },
   {
     id: 'alt-plus',
@@ -62,7 +58,6 @@ export const companies: Company[] = [
     route: '/business-solutions/clean-power/',
     logo: '/brands/alt-plus.webp',
     status: 'operating',
-    photo: 'groundMount',
     photoNote: 'Ground-mount solar plant, Gadwal, Telangana',
   },
   {
@@ -76,9 +71,7 @@ export const companies: Company[] = [
     route: '/business-solutions/energy-storage/',
     logo: '/brands/storen.webp',
     status: 'operating',
-    photo: 'projectBess',
     photoNote: '3.6 MWp solar + 3.5 MWh BESS, Capgemini, Mumbai',
-    image: 'batteryStorage',
   },
   {
     id: 'vigor-ev',
@@ -91,9 +84,7 @@ export const companies: Company[] = [
     route: '/business-solutions/ev-charging/',
     logo: '/brands/vigor-ev.webp',
     status: 'operating',
-    photo: 'evInfrastructure',
     photoNote: 'Solar carport with EV charging bays, Capgemini, Mumbai',
-    image: 'evInfrastructure',
   },
   {
     id: 'ecoloop',
@@ -106,7 +97,6 @@ export const companies: Company[] = [
     route: '/business-solutions/recycling/',
     logo: '/brands/ecoloop.webp',
     status: 'operating',
-    photo: 'ecoloopIllustrative',
     photoNote: 'Illustrative image',
   },
 ];

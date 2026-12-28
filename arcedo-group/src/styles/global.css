@@ -1171,3 +1171,8 @@ button:hover > .jc-node { transform: scale(1.1); border-color: #fff; }
 /* hero figures on the film: white hairline, the orange rule centred over each figure */
 .hero .hf--film { border-top-color: rgba(255, 255, 255, .3); }
 .hero .hf--film::before { left: 50%; translate: -50% 0; }
+
+/* real photography only, each photo used once (2026-12-21): a brand panel stands in where a section has no photo of its own */
+.brand-fill { background: radial-gradient(60% 55% at 85% 15%, rgba(254, 151, 50, .28), rgba(254, 151, 50, 0) 70%), linear-gradient(150deg, #0B79BF 0%, #0262A6 75%); }
+/* how we work: a short brand strip in place of the photographs */
+.ab-pr-img:has(.brand-fill) { aspect-ratio: auto; height: 84px; }

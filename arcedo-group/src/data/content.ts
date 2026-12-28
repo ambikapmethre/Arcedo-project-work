@@ -13,7 +13,7 @@ export const contact = {
 export type Office = { id: string; city: string; country: string; entity: string; lines: string[]; phone?: string; lat: number; lon: number; status: 'office' };
 export const offices: Office[] = [
   { id: 'hyderabad', city: 'Hyderabad', country: 'India', entity: 'Arcedo Systems Pvt Ltd · head office', lines: ['Floors 3 and 6, Trendz Techpark', 'Plot 543, Kakatiya Hills, Madhapur', 'Hyderabad, Telangana 500081'], phone: '+91 844 844 8552', lat: 17.448, lon: 78.391, status: 'office' },
-  { id: 'dubai', city: 'Dubai', country: 'UAE', entity: 'A S MENA SESI LLC', lines: ['2510-08, 25th Floor, The Citadel Tower', 'Marasi Drive, Business Bay, Dubai'], lat: 25.186, lon: 55.272, status: 'office' },
+  { id: 'dubai', city: 'Dubai', country: 'UAE', entity: 'A S MENA SESI LLC', lines: ['Office # 15, One Space, The Green Community', 'Dubai Investment Park, Dubai, UAE'], lat: 24.985, lon: 55.165, status: 'office' },
   { id: 'raleigh', city: 'Raleigh', country: 'USA', entity: 'Solar Semi Microgrid LLC', lines: ['2905 Ashwell Court', 'Raleigh, NC 27603'], lat: 35.78, lon: -78.64, status: 'office' },
 ];
 
@@ -21,7 +21,7 @@ export const offices: Office[] = [
 export type Region = { id: string; name: string; lat: number; lon: number; note: string; status: 'office' | 'activity' };
 export const regions: Region[] = [
   { id: 'india', name: 'India', lat: 20.6, lon: 78.9, status: 'office', note: 'Head office in Hyderabad. Projects across Maharashtra, Karnataka, Tamil Nadu, Telangana, Odisha, Kerala, Delhi NCR and more.' },
-  { id: 'uae', name: 'UAE', lat: 24.4, lon: 54.4, status: 'office', note: 'Office in Business Bay, Dubai (A S MENA SESI LLC). Global expansion milestone, 2024.' },
+  { id: 'uae', name: 'UAE', lat: 24.4, lon: 54.4, status: 'office', note: 'Office in Dubai Investment Park, Dubai (A S MENA SESI LLC). Global expansion milestone, 2024.' },
   { id: 'oman', name: 'Oman', lat: 21.5, lon: 57.0, status: 'activity', note: 'Projects and clients in Oman.' },
   { id: 'ksa', name: 'Saudi Arabia', lat: 24.0, lon: 45.0, status: 'activity', note: 'Projects and clients, including a 130 kWp rooftop for Zedan Group and a 500 kWh + 350 kWp liquid-cooled BESS.' },
   { id: 'usa', name: 'USA', lat: 37.1, lon: -95.7, status: 'office', note: 'Office in Raleigh, North Carolina (Solar Semi Microgrid LLC).' },
@@ -39,19 +39,19 @@ export const stats: Stat[] = [
 ];
 
 /* ---------- solutions (Markdown IA, descriptions from PPT slides 8, 15–20) ---------- */
-export type Solution = { id: string; name: string; group: 'Build' | 'Store & run' | 'Advise & finance'; text: string; facts: string[]; image: AssetKey; route: string };
+export type Solution = { id: string; name: string; group: 'Build' | 'Store & run' | 'Advise & finance'; text: string; facts: string[]; image?: AssetKey; route: string };
 export const solutions: Solution[] = [
-  { id: 'solar-epc', group: 'Build', name: 'C&I solar EPC', text: 'End-to-end solar for commercial and industrial sites: design and engineering, procurement, installation and commissioning, tailored to each facility.', facts: ['Dedicated in-house solar engineering team', 'System design, simulation and performance optimisation', 'Commissioning, testing and handover'], image: 'campusAerial', route: '/solutions/solar-epc/' },
-  { id: 'rooftop', group: 'Build', name: 'Rooftop solar', text: 'Rooftop plants on RCC terraces, sheet roofs and campus buildings, engineered around structure, shading and load.', facts: ['RCC and sheet-roof systems', 'Campus-scale multi-building rollouts', 'From 20 kWp to multi-MWp'], image: 'rooftopAerial', route: '/solutions/solar-epc/rooftop-solar/' },
-  { id: 'ground-mount', group: 'Build', name: 'Ground-mount and open access', text: 'Utility and captive ground-mount plants, including open-access projects and PMC & QC for third-party sites.', facts: ['Plants up to 44 MW in the credentials list', 'PMC & QC on 40 MWp', 'Authority and regulatory compliance'], image: 'groundMountSite', route: '/solutions/solar-epc/ground-mount-open-access/' },
-  { id: 'carports', group: 'Build', name: 'Solar carports and parking', text: 'Carport and multilevel car park structures that generate power above parking, ready for EV charging.', facts: ['Multilevel car park systems', 'Carports ready for EV charging', 'Ground-mount and rooftop carports'], image: 'solarCarports', route: '/solutions/solar-epc/solar-carports/' },
-  { id: 'floating', group: 'Build', name: 'Floating solar', text: 'Floating plants on reservoirs and ponds that save land and keep modules cool.', facts: ['24 MWp floating plant, Tuticorin', '2 MWp for Akshaya Patra Foundation', 'Pond-scale systems from 15 kWp'], image: 'floatingArray', route: '/solutions/solar-epc/floating-solar/' },
-  { id: 'bess', group: 'Store & run', name: 'Solar + battery storage', text: 'Battery systems for commercial, industrial and utility use: backup, DG replacement, peak-load management and solar integration.', facts: ['Liquid-cooled LFP, 261 kWh cabinets to 20 MWh', '3.5 MWh BESS with 3.6 MWp solar at a corporate IT campus', 'Lifecycle support from feasibility to O&M'], image: 'bessRoom', route: '/solutions/solar-battery-storage/' },
-  { id: 'om', group: 'Store & run', name: 'Operations and maintenance', text: 'Certified engineers and field technicians, specialised equipment and an in-house centralised monitoring platform.', facts: ['24/7 real-time monitoring and analytics', 'Fault detection with instant alerts', 'Remote troubleshooting and rapid technician deployment'], image: 'monitoringRoom', route: '/solutions/operations-maintenance/' },
-  { id: 'ev', group: 'Store & run', name: 'Solar EV charging', text: 'Solar carports with charging bays and DC fast chargers for workplaces, highways, cities and fleets.', facts: ['DC fast chargers, 60–240 kW', 'Solar EV charging dock delivered in Mumbai', 'Remote diagnostics, IP54 enclosures'], image: 'evInfrastructure', route: '/solutions/solar-ev-charging/' },
-  { id: 'microgrids', group: 'Store & run', name: 'Microgrids', text: 'Integrated generation, storage and intelligent energy management for sites that need resilient, independent power.', facts: ['Integrated generation and storage', 'Intelligent energy management', 'Off-grid and isolated sites'], image: 'microgrids', route: '/solutions/microgrids/' },
-  { id: 'pmc', group: 'Advise & finance', name: 'Project management consulting', text: 'Permit coordination, project management and construction supervision, quality control and on-time delivery.', facts: ['650+ MW engineering consultancy portfolio', 'End-to-end permit and regulatory coordination', 'Commitment to on-time delivery, quality and safety'], image: 'teamSiteReview', route: '/solutions/project-management-consulting/' },
-  { id: 'financing', group: 'Advise & finance', name: 'Financing and PPA', text: 'Solar financial modelling and ROI optimisation, with in-house financing and partnerships with financial institutions.', facts: ['Financial modelling and ROI optimisation', 'In-house financing backed by a reputable business group', 'Local, regional and international financing partners'], image: 'rooftopSunrise', route: '/solutions/solar-financing/' },
+  { id: 'solar-epc', group: 'Build', name: 'C&I solar EPC', text: 'End-to-end solar for commercial and industrial sites: design and engineering, procurement, installation and commissioning, tailored to each facility.', facts: ['Dedicated in-house solar engineering team', 'System design, simulation and performance optimisation', 'Commissioning, testing and handover'], route: '/solutions/solar-epc/' },
+  { id: 'rooftop', group: 'Build', name: 'Rooftop solar', text: 'Rooftop plants on RCC terraces, sheet roofs and campus buildings, engineered around structure, shading and load.', facts: ['RCC and sheet-roof systems', 'Campus-scale multi-building rollouts', 'From 20 kWp to multi-MWp'], route: '/solutions/solar-epc/rooftop-solar/' },
+  { id: 'ground-mount', group: 'Build', name: 'Ground-mount and open access', text: 'Utility and captive ground-mount plants, including open-access projects and PMC & QC for third-party sites.', facts: ['Plants up to 44 MW in the credentials list', 'PMC & QC on 40 MWp', 'Authority and regulatory compliance'], route: '/solutions/solar-epc/ground-mount-open-access/' },
+  { id: 'carports', group: 'Build', name: 'Solar carports and parking', text: 'Carport and multilevel car park structures that generate power above parking, ready for EV charging.', facts: ['Multilevel car park systems', 'Carports ready for EV charging', 'Ground-mount and rooftop carports'], route: '/solutions/solar-epc/solar-carports/' },
+  { id: 'floating', group: 'Build', name: 'Floating solar', text: 'Floating plants on reservoirs and ponds that save land and keep modules cool.', facts: ['24 MWp floating plant, Tuticorin', '2 MWp for Akshaya Patra Foundation', 'Pond-scale systems from 15 kWp'], route: '/solutions/solar-epc/floating-solar/' },
+  { id: 'bess', group: 'Store & run', name: 'Solar + battery storage', text: 'Battery systems for commercial, industrial and utility use: backup, DG replacement, peak-load management and solar integration.', facts: ['Liquid-cooled LFP, 261 kWh cabinets to 20 MWh', '3.5 MWh BESS with 3.6 MWp solar at a corporate IT campus', 'Lifecycle support from feasibility to O&M'], route: '/solutions/solar-battery-storage/' },
+  { id: 'om', group: 'Store & run', name: 'Operations and maintenance', text: 'Certified engineers and field technicians, specialised equipment and an in-house centralised monitoring platform.', facts: ['24/7 real-time monitoring and analytics', 'Fault detection with instant alerts', 'Remote troubleshooting and rapid technician deployment'], route: '/solutions/operations-maintenance/' },
+  { id: 'ev', group: 'Store & run', name: 'Solar EV charging', text: 'Solar carports with charging bays and DC fast chargers for workplaces, highways, cities and fleets.', facts: ['DC fast chargers, 60–240 kW', 'Solar EV charging dock delivered in Mumbai', 'Remote diagnostics, IP54 enclosures'], route: '/solutions/solar-ev-charging/' },
+  { id: 'microgrids', group: 'Store & run', name: 'Microgrids', text: 'Integrated generation, storage and intelligent energy management for sites that need resilient, independent power.', facts: ['Integrated generation and storage', 'Intelligent energy management', 'Off-grid and isolated sites'], route: '/solutions/microgrids/' },
+  { id: 'pmc', group: 'Advise & finance', name: 'Project management consulting', text: 'Permit coordination, project management and construction supervision, quality control and on-time delivery.', facts: ['650+ MW engineering consultancy portfolio', 'End-to-end permit and regulatory coordination', 'Commitment to on-time delivery, quality and safety'], route: '/solutions/project-management-consulting/' },
+  { id: 'financing', group: 'Advise & finance', name: 'Financing and PPA', text: 'Solar financial modelling and ROI optimisation, with in-house financing and partnerships with financial institutions.', facts: ['Financial modelling and ROI optimisation', 'In-house financing backed by a reputable business group', 'Local, regional and international financing partners'], route: '/solutions/solar-financing/' },
 ];
 
 /* ---------- journey (PPT slides 4–5). future: true = ambition, not achievement ---------- */
@@ -69,33 +69,33 @@ export const milestones: Milestone[] = [
 ];
 
 /* ---------- advantage (PPT slides 13–16) ---------- */
-export type Stage = { id: string; label: string; title: string; text: string; points: string[]; image: AssetKey };
+export type Stage = { id: string; label: string; title: string; text: string; points: string[]; image?: AssetKey };
 export const stages: Stage[] = [
-  { id: 'design', label: '01 Design', title: 'Engineering and design', text: 'A dedicated in-house engineering team designs each system around the site, its load and the regulations it must meet.', points: ['Customised system design, simulation and performance optimisation', 'Compliance with authority regulations and international standards', 'Industry-leading solar design and modelling tools', 'Financial modelling and ROI optimisation'], image: 'stageDesign' },
-  { id: 'build', label: '02 Deliver', title: 'Procurement and execution', text: 'In-house project management and construction supervision carry a project from permits to commissioning.', points: ['End-to-end permit coordination and regulatory approvals', 'Strategic partnerships with leading global solar manufacturers', 'Installation, testing and commissioning', 'On-time delivery, quality and safety'], image: 'stageBuild' },
-  { id: 'operate', label: '03 Operate', title: 'Operations and lifecycle', text: 'Certified teams and a centralised monitoring platform keep plants performing for their whole life.', points: ['24/7 real-time monitoring and performance analytics', 'Intelligent fault detection and instant alerts', 'Centralised asset management and billing', 'Proactive optimisation and downtime reduction'], image: 'stageOperate' },
+  { id: 'design', label: '01 Design', title: 'Engineering and design', text: 'A dedicated in-house engineering team designs each system around the site, its load and the regulations it must meet.', points: ['Customised system design, simulation and performance optimisation', 'Compliance with authority regulations and international standards', 'Industry-leading solar design and modelling tools', 'Financial modelling and ROI optimisation'] },
+  { id: 'build', label: '02 Deliver', title: 'Procurement and execution', text: 'In-house project management and construction supervision carry a project from permits to commissioning.', points: ['End-to-end permit coordination and regulatory approvals', 'Strategic partnerships with leading global solar manufacturers', 'Installation, testing and commissioning', 'On-time delivery, quality and safety'] },
+  { id: 'operate', label: '03 Operate', title: 'Operations and lifecycle', text: 'Certified teams and a centralised monitoring platform keep plants performing for their whole life.', points: ['24/7 real-time monitoring and performance analytics', 'Intelligent fault detection and instant alerts', 'Centralised asset management and billing', 'Proactive optimisation and downtime reduction'] },
 ];
 
 /* ---------- hero chapters: real Arcedo photography; captions describe the photo, nothing more ---------- */
-export const heroChapters: { id: string; label: string; caption: string; image: AssetKey; focus?: string }[] = [
-  { id: 'epc', label: 'C&I solar EPC', caption: 'Capgemini campus, Mumbai · 5.8 MWp ground mount, rooftop and carport', image: 'heroAerial', focus: '50% 60%' },
-  { id: 'ground', label: 'Ground-mount solar', caption: 'Ground-mount solar plant · Gadwal, Telangana', image: 'contactGoldenHour', focus: '50% 70%' },
-  { id: 'home', label: 'Home solar', caption: 'Elevated rooftop structure on a home · Hyderabad', image: 'residentialRooftop', focus: '55% 55%' },
-  { id: 'om', label: 'Operations & maintenance', caption: 'Arcedo O&M technician cleaning ground-mount modules', image: 'operations', focus: '45% 50%' },
+export const heroChapters: { id: string; label: string; caption: string; image?: AssetKey; focus?: string }[] = [
+  { id: 'epc', label: 'C&I solar EPC', caption: 'Capgemini campus, Mumbai · 5.8 MWp ground mount, rooftop and carport', focus: '50% 60%' },
+  { id: 'ground', label: 'Ground-mount solar', caption: 'Ground-mount solar plant · Gadwal, Telangana', focus: '50% 70%' },
+  { id: 'home', label: 'Home solar', caption: 'Elevated rooftop structure on a home · Hyderabad', focus: '55% 55%' },
+  { id: 'om', label: 'Operations & maintenance', caption: 'Arcedo O&M technician cleaning ground-mount modules', focus: '45% 50%' },
 ];
 
 /* ---------- ecosystem photo arc (real project photography unless kind is 'stock') ---------- */
-export const ecosystemArc: { image: AssetKey; top: string; bottom: string }[] = [
-  { image: 'rooftopSolar', top: 'C&I rooftop', bottom: 'Karnataka' },
-  { image: 'residentialRooftop', top: 'Home solar', bottom: 'Hyderabad' },
-  { image: 'groundMount', top: 'Ground mount', bottom: 'Gadwal, Telangana' },
-  { image: 'projectBess', top: 'Solar + BESS', bottom: 'Mumbai' },
-  { image: 'evInfrastructure', top: 'EV carport', bottom: 'Mumbai' },
-  { image: 'floatingSolar', top: 'Floating solar', bottom: 'Tuticorin' },
-  { image: 'residentialKarimnagar', top: 'Home solar', bottom: 'Karimnagar' },
-  { image: 'operations', top: 'O&M', bottom: 'Field service' },
-  { image: 'solarCarports', top: 'Carport', bottom: 'Bhubaneswar' },
-  { image: 'heroTopDown', top: 'Campus rooftops', bottom: 'Mumbai' },
+export const ecosystemArc: { image?: AssetKey; top: string; bottom: string }[] = [
+  { top: 'C&I rooftop', bottom: 'Karnataka' },
+  { top: 'Home solar', bottom: 'Hyderabad' },
+  { top: 'Ground mount', bottom: 'Gadwal, Telangana' },
+  { top: 'Solar + BESS', bottom: 'Mumbai' },
+  { top: 'EV carport', bottom: 'Mumbai' },
+  { top: 'Floating solar', bottom: 'Tuticorin' },
+  { top: 'Home solar', bottom: 'Karimnagar' },
+  { top: 'O&M', bottom: 'Field service' },
+  { top: 'Carport', bottom: 'Bhubaneswar' },
+  { top: 'Campus rooftops', bottom: 'Mumbai' },
 ];
 /** Group taglines from PPT slide 3, each spanning two companies of the ring. */
 export const ecosystemTaglines = ['Powering businesses. Empowering homes.', 'Powering tomorrow. Storing the future.', 'Optimizing energy. Enabling mobility. Closing the loop.'];
@@ -139,10 +139,10 @@ export const clientLogos: { id: string; name: string }[] = [
 ].map(([id, name]) => ({ id, name }));
 
 /* ---------- insights: DEMO entries, clearly labelled, replace with real articles ---------- */
-export const insights: { tag: string; title: string; text: string; image: AssetKey }[] = [
-  { tag: 'Storage', title: 'When does battery storage pay back for a C&I site?', text: 'Sample article. Replace with a published Arcedo insight.', image: 'bessRoom' },
-  { tag: 'Mobility', title: 'Designing carports for the EV fleet you will have in 5 years', text: 'Sample article. Replace with a published Arcedo insight.', image: 'insightsC' },
-  { tag: 'Circularity', title: 'What happens to a solar module at the end of its life', text: 'Sample article. Replace with a published Arcedo insight.', image: 'insightsA' },
+export const insights: { tag: string; title: string; text: string; image?: AssetKey }[] = [
+  { tag: 'Storage', title: 'When does battery storage pay back for a C&I site?', text: 'Sample article. Replace with a published Arcedo insight.' },
+  { tag: 'Mobility', title: 'Designing carports for the EV fleet you will have in 5 years', text: 'Sample article. Replace with a published Arcedo insight.' },
+  { tag: 'Circularity', title: 'What happens to a solar module at the end of its life', text: 'Sample article. Replace with a published Arcedo insight.' },
 ];
 
 /* ---------- navigation (Arcedo Sitemap.html: main menu, mega menus and footer) ---------- */

@@ -7,7 +7,7 @@ import { assets, type AssetKey } from '../../data/assets';
  * · Project: one row of the draft's projects table (Capacity and type · Client · Location · Year), copied as written.
  *   Rows with [client] / [year] placeholders and MAX Infra (client decision) are not used.
  * · Years with neither (2017, 2027) show the year only.
- * Photographs are decorative (no captions); large originals only.
+ * One decorative photograph behind all the years (no captions).
  */
 
 export type Spotlight = { what: string; client: string; location: string; year: string };
@@ -15,11 +15,8 @@ export type JourneyYear = { year: string; state: 'done' | 'next'; headline?: str
 
 const FIRST = 2016, LAST = 2028, NOW = 2026;
 
-const PHOTO: Record<number, AssetKey> = {
-  2016: 'teamSiteReview', 2017: 'rooftopAerial', 2018: 'siteSurvey', 2019: 'floatingWalkway', 2020: 'rooftopSunrise',
-  2021: 'campusWide', 2022: 'monitoringRoom', 2023: 'bessRoom', 2024: 'groundMountSite', 2025: 'technicianSunset',
-  2026: 'groundMount', 2027: 'teamSunset', 2028: 'heroAerial',
-};
+/* one photograph behind every year (each photo on the site is used once only) */
+const PHOTO: AssetKey = 'rooftopAerial';
 
 /* rows of the projects table in Arcedo Group.html, verbatim */
 const PROJECT: Record<number, Spotlight> = {
@@ -36,7 +33,7 @@ const PROJECT: Record<number, Spotlight> = {
 export const JOURNEY: JourneyYear[] = Array.from({ length: LAST - FIRST + 1 }, (_, k) => {
   const y = FIRST + k;
   const ms = milestones.find((m) => Number(m.year) === y);
-  return { year: String(y), state: y > NOW ? 'next' : 'done', headline: ms?.items[0], spotlight: PROJECT[y], photo: PHOTO[y] };
+  return { year: String(y), state: y > NOW ? 'next' : 'done', headline: ms?.items[0], spotlight: PROJECT[y], photo: PHOTO };
 });
 
 export const NOW_INDEX = JOURNEY.findIndex((j) => j.year === String(NOW));

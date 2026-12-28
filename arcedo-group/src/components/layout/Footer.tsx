@@ -15,7 +15,7 @@ import { Link } from '../../router';
  */
 const OFFICES = [
   { k: 'India (head office)', lines: ['3rd and 6th Floor, Trendz Techpark', 'Kakatiya Hills, Madhapur', 'Hyderabad 500081, India'] },
-  { k: 'United Arab Emirates', lines: ['Office 2510-08, The Citadel Tower', 'Business Bay, Dubai'] },
+  { k: 'United Arab Emirates', lines: ['Office # 15, One Space, The Green Community', 'Dubai Investment Park, Dubai, UAE'] },
   { k: 'United States', lines: ['2905 Ashwell Court', 'Raleigh, NC 27603'] },
 ];
 
@@ -44,8 +44,7 @@ const ISO = [
 export function Footer() {
   return (
     <footer className="relative isolate overflow-hidden bg-blue-deep pb-24 pt-[clamp(40px,4.4vw,60px)] text-white lg:pb-5">
-      {/* background: the drone photo, washed in brand blue (deeper at the bottom), with a sunrise line on top */}
-      <img src="/media/footer-aerial.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      {/* background: brand blue (deeper at the bottom), with a sunrise line on top; no photo, so nothing repeats on every page */}
       <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-[linear-gradient(0deg,rgba(2,98,166,.9),rgba(2,98,166,0))]" />
       <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(2,98,166,.95)_0%,rgba(2,98,166,.86)_45%,rgba(11,121,191,.68)_100%)]" />
       <span aria-hidden="true" className="absolute -right-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(254,151,50,.18),rgba(254,151,50,0))]" />

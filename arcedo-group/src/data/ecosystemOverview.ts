@@ -6,16 +6,16 @@ import type { AssetKey } from './assets';
  * solutions), slides 11 and 18 (group focus). Images are placeholders from the project's photo library;
  * swap the `image` keys (or the files behind them in assets.ts) when final photography arrives.
  */
-export type FanCompany = { id: string; name: string; role: string; text: string; logo: string; image: AssetKey; planned?: boolean };
+export type FanCompany = { id: string; name: string; role: string; text: string; logo: string; image?: AssetKey; planned?: boolean };
 
 /** Order around the fan, left → right (slide 3). Groups of two share an outer-band tagline. */
 export const fanCompanies: FanCompany[] = [
-  { id: 'arcedo-systems', name: 'Arcedo Systems', role: 'Solar EPC', text: "Builds and maintains solar plants, and acts as owner's engineer on projects built by others.", logo: '/brands/arcedo-systems.webp', image: 'rooftopSolar' },
-  { id: 'suryon', name: 'Suryon', role: 'Residential solar', text: "Rooftop solar for homes and residential communities in India, from a free home check to subsidy support.", logo: '/brands/suryon.webp', image: 'residentialRooftop' },
-  { id: 'alt-plus', name: 'Alt+', role: 'Clean power producer', text: "Develops, finances, owns and runs solar plants, and supplies the clean power they generate.", logo: '/brands/alt-plus.webp', image: 'groundMount' },
-  { id: 'storen', name: 'Storen', role: 'Energy storage', text: "LFP battery energy storage for utilities, industry and commercial sites, and microgrids.", logo: '/brands/storen.webp', image: 'projectBess' },
-  { id: 'vigor-ev', name: 'Vigor EV', role: 'EV charging', text: "DC fast chargers from 60 to 240 kW for highways, city hubs and fleets.", logo: '/brands/vigor-ev.webp', image: 'evInfrastructure' },
-  { id: 'ecoloop', name: 'EcoLoop', role: 'Recycling', text: "Recovers materials from end-of-life solar panels and lithium-ion batteries.", logo: '/brands/ecoloop.webp', image: 'ecoloopIllustrative' },
+  { id: 'arcedo-systems', name: 'Arcedo Systems', role: 'Solar EPC', text: "Builds and maintains solar plants, and acts as owner's engineer on projects built by others.", logo: '/brands/arcedo-systems.webp' },
+  { id: 'suryon', name: 'Suryon', role: 'Residential solar', text: "Rooftop solar for homes and residential communities in India, from a free home check to subsidy support.", logo: '/brands/suryon.webp' },
+  { id: 'alt-plus', name: 'Alt+', role: 'Clean power producer', text: "Develops, finances, owns and runs solar plants, and supplies the clean power they generate.", logo: '/brands/alt-plus.webp' },
+  { id: 'storen', name: 'Storen', role: 'Energy storage', text: "LFP battery energy storage for utilities, industry and commercial sites, and microgrids.", logo: '/brands/storen.webp' },
+  { id: 'vigor-ev', name: 'Vigor EV', role: 'EV charging', text: "DC fast chargers from 60 to 240 kW for highways, city hubs and fleets.", logo: '/brands/vigor-ev.webp' },
+  { id: 'ecoloop', name: 'EcoLoop', role: 'Recycling', text: "Recovers materials from end-of-life solar panels and lithium-ion batteries.", logo: '/brands/ecoloop.webp' },
 ];
 
 /** Outer-band taglines (slide 3), two lines each, one per pair of companies. */
@@ -27,12 +27,12 @@ export const fanGroups: { lines: [string, string]; companies: [number, number] }
 ];
 
 /** Arcedo Systems solutions (slide 9). */
-export const systemsSolutions: { n: string; title: string; detail: string; image: AssetKey }[] = [
-  { n: '01', title: 'Solar PV solutions', detail: 'Rooftop · Carport · Ground-mounted · Floating', image: 'solarEpc' },
-  { n: '02', title: 'Battery energy storage', detail: 'Energy storage · Flexibility · Reliability', image: 'batteryStorage' },
-  { n: '03', title: 'Operations & maintenance', detail: 'Asset management · Performance · Lifecycle support', image: 'operations' },
-  { n: '04', title: 'EV & sustainable mobility', detail: 'EV charging · Fleet electrification · Infrastructure', image: 'evInfrastructure' },
-  { n: '05', title: 'Microgrid solutions', detail: 'Integrated generation · Storage · Energy management', image: 'microgrids' },
+export const systemsSolutions: { n: string; title: string; detail: string; image?: AssetKey }[] = [
+  { n: '01', title: 'Solar PV solutions', detail: 'Rooftop · Carport · Ground-mounted · Floating' },
+  { n: '02', title: 'Battery energy storage', detail: 'Energy storage · Flexibility · Reliability' },
+  { n: '03', title: 'Operations & maintenance', detail: 'Asset management · Performance · Lifecycle support' },
+  { n: '04', title: 'EV & sustainable mobility', detail: 'EV charging · Fleet electrification · Infrastructure' },
+  { n: '05', title: 'Microgrid solutions', detail: 'Integrated generation · Storage · Energy management' },
 ];
 
 /** The story, state by state. `group` = focused pair (index into fanGroups); `drill` = the slide-9 view. */

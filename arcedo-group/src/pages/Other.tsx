@@ -53,10 +53,10 @@ const PROJECTS = [
 const dash = (s: string) => s; // the draft leaves these blank (a client note), so the cell stays empty
 
 const FEATURED: { image: AssetKey; title: string; meta: string; text: string }[] = [
-  { image: 'floatingArray', title: '24 MWp floating solar', meta: 'Southern Petroleum Industrial Corporation · Tamil Nadu, India · 2019', text: 'Clean power on water, with no land needed.' },
-  { image: 'projectBess', title: '3.6 MWp solar + 3.5 MWh storage', meta: 'Capgemini · Mumbai, India · 2023', text: 'Solar and batteries built as one system for a corporate campus.' },
-  { image: 'solarCarports', title: '650 kWp car-park deck solar', meta: 'Multinational technology company · Odisha, India · 2019', text: 'A solar canopy on the top deck of a working multi-level car park.' },
-  { image: 'heroAerial', title: '5.8 MWp campus solar', meta: 'Capgemini · Mumbai, India', text: 'Rooftop, ground-mounted and carport arrays on one campus.' },
+  { image: 'floatingTuticorinB', title: '24 MWp floating solar', meta: 'Southern Petroleum Industrial Corporation · Tamil Nadu, India · 2019', text: 'Clean power on water, with no land needed.' },
+  { image: 'bessCampus', title: '3.6 MWp solar + 3.5 MWh storage', meta: 'Capgemini · Mumbai, India · 2023', text: 'Solar and batteries built as one system for a corporate campus.' },
+  { image: 'carparkBbsr', title: '650 kWp car-park deck solar', meta: 'Multinational technology company · Odisha, India · 2019', text: 'A solar canopy on the top deck of a working multi-level car park.' },
+  { image: 'capgeminiCampus', title: '5.8 MWp campus solar', meta: 'Capgemini · Mumbai, India', text: 'Rooftop, ground-mounted and carport arrays on one campus.' },
 ];
 
 /* optical logo sizing: equal visual area whatever the logo's shape */
@@ -188,7 +188,7 @@ function ProjectLedger() {
 export function ProjectsPage() {
   return (
     <>
-      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials (Projects)' }]} title="Proven on roofs, land," accent="water and car parks" image="heroTopDown"
+      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials (Projects)' }]} title="Proven on roofs, land," accent="water and car parks" image="capgeminiTopDown"
         lead="Since 2016 we have delivered 500+ MW of clean energy for global corporations, manufacturers, institutions and utilities in five countries. Filter by type to see projects like yours."
         ctas={[{ label: 'Discuss a project like yours', to: '/contact-us/' }, { label: 'See certifications and awards', to: '/credentials/certifications/' }]}
         facts="500+ MW installed · 650+ MW engineering consultancy · 110+ MW under O&M" />
@@ -245,7 +245,7 @@ const PQ_MAIL = 'mailto:info@arcedo.net?subject=Pre-qualification%20documents';
 export function CertificationsPage() {
   return (
     <>
-      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials (Projects)', to: '/credentials/' }, { label: 'Certifications and awards' }]} title="Certified to international" accent="standards" image="stageBuild"
+      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials (Projects)', to: '/credentials/' }, { label: 'Certifications and awards' }]} title="Certified to international" accent="standards" image="greenkoGround"
         lead="Our management systems, public-sector approvals and industry awards show how we work: safely, to quality standards and with care for the environment." />
 
       {/* ISO: four standards as one plate, the numbers set large */}
@@ -324,8 +324,8 @@ export function CertificationsPage() {
 /* ---------------------------------------------------------------- /news-and-events/ */
 type NewsItem = { year: string; kind: string; text: string; img?: string; alt?: string; place?: string };
 const NEWS: NewsItem[] = [
-  { year: '2026', kind: 'Milestone', text: 'Our developer portfolio reaches 5 MWp, on the way to our 100 MWp goal for 2028.', img: assets.groundMount.src, alt: assets.groundMount.alt },
-  { year: '2025', kind: 'Project', text: 'A 400 kWp solar PV and EV charging dock goes live at Capgemini\'s Mumbai campus.', img: assets.projectEv.src, alt: assets.projectEv.alt },
+  { year: '2026', kind: 'Milestone', text: 'Our developer portfolio reaches 5 MWp, on the way to our 100 MWp goal for 2028.' },
+  { year: '2025', kind: 'Project', text: 'A 400 kWp solar PV and EV charging dock goes live at Capgemini\'s Mumbai campus.', place: 'Mumbai' },
   { year: '2024', kind: 'Expansion', text: 'Arcedo opens its UAE office in Business Bay, Dubai, to serve clients across the Gulf region.', place: 'Business Bay, Dubai' },
   { year: '2023', kind: 'Award', text: 'Arcedo wins the BESS Excellence Award from Solar Quarter for its battery storage work.', img: '/recognition/solarquarter-bess-2023.webp', alt: 'BESS Excellence Award, Solar Quarter, 2023' },
   { year: '2023', kind: 'Award', text: 'Arcedo is named EPC Company of the Year (Commercial) and Top Solar Contractor in India.', img: '/recognition/top-solar-contractors-2023.webp', alt: 'Top Solar Contractors India, 2023' },
@@ -344,7 +344,7 @@ function NewsStory({ n, lead, delay }: { n: NewsItem; lead?: boolean; delay: num
     <Reveal as="li" delay={delay} className={`nw-story${lead ? ' nw-story--lead' : ''}`}>
       <figure className="nw-fig">
         {n.img ? <img src={n.img} alt={n.alt ?? ''} loading="lazy" /> : (
-          <div className="nw-place"><MapPin aria-hidden="true" size={26} strokeWidth={1.8} /><span>{n.place}</span></div>
+          <div className="nw-place">{n.place ? <><MapPin aria-hidden="true" size={26} strokeWidth={1.8} /><span>{n.place}</span></> : <span className="num text-[clamp(2.4rem,2rem+2vw,4rem)] font-bold leading-none">{n.year}</span>}</div>
         )}
       </figure>
       <p className="nw-meta"><span className="num nw-year">{n.year}</span><span aria-hidden="true" className="nw-sep" />{n.kind}</p>
@@ -356,7 +356,7 @@ function NewsStory({ n, lead, delay }: { n: NewsItem; lead?: boolean; delay: num
 export function NewsPage() {
   return (
     <>
-      <BzHero crumbs={[{ label: 'Home', to: '/' }, { label: 'News and Events' }]} title="News and" accent="events" image="teamSunset" layout="wide"
+      <BzHero crumbs={[{ label: 'Home', to: '/' }, { label: 'News and Events' }]} title="News and" accent="events" image="floatingArray" layout="wide"
         lead="Projects, milestones, awards and the events where you can meet our team." />
 
       <BzSection id="latest-news">
@@ -385,7 +385,6 @@ export function NewsPage() {
         <div className="nw-ins">
           <div className="nw-ins-side">
             <BzHead id="insights" title="" accent="Insights" intro="Articles from the current arcedo.net blog move here, refreshed for a global audience:" />
-            <Reveal as="figure" className="nw-ins-fig"><img src={assets.teamSiteReview.src} alt={assets.teamSiteReview.alt} loading="lazy" /></Reveal>
           </div>
           <ol className="nw-list">
             {INSIGHTS.map((t, i) => (
@@ -406,7 +405,7 @@ export function NewsPage() {
 export function ContactPage() {
   const offices = [
     { k: 'India (head office)', who: 'Arcedo Systems Pvt Ltd', addr: '3rd and 6th Floor, Trendz Techpark, Plot 543, Kakatiya Hills, Madhapur, Hyderabad, Telangana 500081, India', phone: contact.phone },
-    { k: 'United Arab Emirates', who: 'A S MENA Solar Energy Systems Installation LLC', addr: 'Office 2510-08, 25th Floor, The Citadel Tower, Business Bay, Dubai, UAE' },
+    { k: 'United Arab Emirates', who: 'A S MENA Solar Energy Systems Installation LLC', addr: 'Office # 15, One Space, The Green Community, Dubai Investment Park, Dubai, UAE' },
     { k: 'United States', who: 'Solar Semi Microgrid LLC', addr: '2905 Ashwell Court, Raleigh, NC 27603, USA' },
   ];
   return (

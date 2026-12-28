@@ -833,4 +833,3 @@
 .bzg-i:has(.bzg-brand)::after { background: linear-gradient(180deg, rgba(2,98,166,0) 40%, rgba(2,98,166,.55)); }
 @media (min-width: 1024px) { .bzsec--solo, .bzst--solo { grid-template-columns: minmax(0, 1fr) !important; } }
 @media (min-width: 1024px) { .bzsec--solo > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 4vw, 72px); } .bzsec--solo li:nth-child(2) .bzsec-row { border-top: 1px solid var(--bz-line); } }
-.bzg-i:has(.bzg-brand) { min-height: 240px; }

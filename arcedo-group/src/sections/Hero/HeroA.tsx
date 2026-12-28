@@ -45,17 +45,32 @@ function Figure({ s, run, reduced, i }: { s: Fig; run: boolean; reduced: boolean
 /* captions for the clips of the hero film, shown only inside their exact time ranges (seconds of the video) */
 /* `cut`: how many words rise in first (each line comes in as two halves, one after the other)
    `line`: the supporting line under the headline for that clip (worded from the site's own copy) */
-const CAPTIONS: { from: number; to: number; text: string; cut: number; line: string }[] = [
-  { from: 0.3, to: 3.1, text: 'Turning rooftops into power plants', cut: 2, line: 'Solar EPC, engineering consultancy and O&M from Arcedo Systems, for homes, communities and industry.' },
-  { from: 3.8, to: 6.2, text: 'Powering campuses with clean energy', cut: 2, line: '500+ MW of solar, storage and EV charging for corporations, manufacturers and utilities.' },
-  { from: 7.0, to: 9.1, text: 'Engineered and built in-house', cut: 2, line: 'Six clean energy companies, one group: we design, build, finance and run every system.' },
-  { from: 9.8, to: 12.0, text: 'Making every parking deck generate', cut: 2, line: 'Solar carports with DC fast EV charging and networks from Vigor EV.' },
-  { from: 12.8, to: 15.5, text: 'Clean power, even on water', cut: 2, line: 'Floating solar, battery storage and microgrids that help organizations reach net zero.' },
-];
+type Caption = { from: number; to: number; text: string; cut: number; line: string };
+const LINES = {
+  rooftops: { text: 'Turning rooftops into power plants', cut: 2, line: 'Solar EPC, engineering consultancy and O&M from Arcedo Systems, for homes, communities and industry.' },
+  campuses: { text: 'Powering campuses with clean energy', cut: 2, line: '500+ MW of solar, storage and EV charging for corporations, manufacturers and utilities.' },
+  inhouse: { text: 'Engineered and built in-house', cut: 2, line: 'Six clean energy companies, one group: we design, build, finance and run every system.' },
+  parking: { text: 'Making every parking deck generate', cut: 2, line: 'Solar carports with DC fast EV charging and networks from Vigor EV.' },
+  water: { text: 'Clean power, even on water', cut: 2, line: 'Floating solar, battery storage and microgrids that help organizations reach net zero.' },
+};
+const at = (from: number, to: number, l: keyof typeof LINES): Caption => ({ from, to, ...LINES[l] });
 
-const captionAt = (t: number) => CAPTIONS.findIndex((c) => t >= c.from && t < c.to);
+/* the two hero films (20 s each, Arcedo's own footage), each with captions timed to its own scenes.
+   Video 1 plays first; the Video 1 / Video 2 buttons on the film switch between them (?hero=2 opens on Video 2). */
+type Film = { desktop: string; mobile: string; poster: string; captions: Caption[] };
+const FILMS: Record<1 | 2, Film> = {
+  /* statue and temple roofs · long campus roof · car-park deck (frame, then panels) · walkway, batteries, EMS · collage with floating solar */
+  1: { desktop: '/media/video/hero-v1-1920.mp4', mobile: '/media/video/hero-v1-1280.mp4', poster: '/media/video/hero-v1-poster.webp',
+    captions: [at(0.4, 4.9, 'rooftops'), at(5.4, 8.3, 'campuses'), at(8.8, 11.9, 'parking'), at(12.3, 15.9, 'inhouse'), at(16.4, 18.9, 'water')] },
+  /* statue, temple roofs and crew on the roof · campus roof · car-park deck filling with panels · car-park building and canopy · collage with floating walkway */
+  2: { desktop: '/media/video/hero-v2-1920.mp4', mobile: '/media/video/hero-v2-1280.mp4', poster: '/media/video/hero-v2-poster.webp',
+    captions: [at(0.4, 5.9, 'rooftops'), at(6.3, 8.9, 'campuses'), at(9.3, 11.9, 'inhouse'), at(12.2, 15.4, 'parking'), at(16.7, 18.4, 'water')] },
+};
+const filmVariant = (): 1 | 2 => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('hero') === '2' ? 2 : 1);
+
+const captionAt = (cs: Caption[], t: number) => cs.findIndex((c) => t >= c.from && t < c.to);
 /* the supporting line: that of the latest clip to have started (the first one before the film reaches it) */
-const lineAt = (t: number) => Math.max(0, CAPTIONS.reduce((n, c, i) => (t >= c.from ? i : n), -1));
+const lineAt = (cs: Caption[], t: number) => Math.max(0, cs.reduce((n, c, i) => (t >= c.from ? i : n), -1));
 const halves = (text: string, cut: number): [string, string] => {
   const w = text.split(' ');
   return [w.slice(0, cut).join(' '), w.slice(cut).join(' ')];
@@ -63,7 +78,7 @@ const halves = (text: string, cut: number): [string, string] => {
 
 /* follows the video's own clock (currentTime), frame by frame while it plays and on every seek, pause, loop or
    reload, so the captions stay in step when the film buffers, is paused, replayed or scrubbed */
-function useVideoCaption(ref: React.RefObject<HTMLVideoElement>, key: unknown) {
+function useVideoCaption(ref: React.RefObject<HTMLVideoElement>, key: unknown, cs: Caption[]) {
   const [index, setIndex] = useState(-1);
   const [line, setLine] = useState(0);
   useEffect(() => {
@@ -72,7 +87,7 @@ function useVideoCaption(ref: React.RefObject<HTMLVideoElement>, key: unknown) {
     type RVFC = HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number; cancelVideoFrameCallback?: (h: number) => void };
     const vf = v as RVFC;
     let raf = 0, frame = 0, alive = true;
-    const sync = () => { setIndex(captionAt(v.currentTime)); setLine(lineAt(v.currentTime)); };
+    const sync = () => { setIndex(captionAt(cs, v.currentTime)); setLine(lineAt(cs, v.currentTime)); };
     const loop = () => {
       if (!alive) return;
       sync();
@@ -100,7 +115,7 @@ function useVideoCaption(ref: React.RefObject<HTMLVideoElement>, key: unknown) {
       v.removeEventListener('pause', stop);
       v.removeEventListener('waiting', sync);
     };
-  }, [ref, key]);
+  }, [ref, key, cs]);
   return [index, line] as const;
 }
 
@@ -131,6 +146,9 @@ function usePanelShape(ref: React.RefObject<HTMLElement>) {
 export function HeroA() {
   const reduced = useReducedMotion();
   const mobile = useIsMobile();
+  const [variant, setVariant] = useState(filmVariant);
+  const film = FILMS[variant];
+  const CAPTIONS = film.captions;
 
   const section = useRef<HTMLElement>(null);
   const copy = useRef<HTMLDivElement>(null);
@@ -139,10 +157,12 @@ export function HeroA() {
   const panel = useRef<HTMLDivElement>(null);
   usePanelShape(panel);
   const [ready, setReady] = useState(false);
-  const [caption, line] = useVideoCaption(video, mobile);
+  const [caption, line] = useVideoCaption(video, `${variant}${mobile}`, CAPTIONS);
   /* the caption that was last on screen leaves upwards while the next one rises in */
   const [lastCaption, setLastCaption] = useState(-1);
   useEffect(() => { if (caption >= 0) setLastCaption(caption); }, [caption]);
+  /* switching film: the new one starts from its first caption */
+  useEffect(() => { setLastCaption(-1); }, [variant]);
   /* the figures count up when they are actually visible: after their fade-in, and only once they are on screen (phones) */
   const [counting, setCounting] = useState(reduced);
   useEffect(() => {
@@ -173,15 +193,15 @@ export function HeroA() {
     if (!v) return;
     if (reduced || !inView) { v.pause(); return; }
     v.play().catch(() => { /* autoplay refused: the poster frame stays */ });
-  }, [inView, reduced]);
+  }, [inView, reduced, variant, mobile]);
 
   return (
     <section id="top" ref={section} aria-labelledby="hero-title" className={`hero relative isolate grid h-[100svh] min-h-[660px] grid-rows-[1fr_auto] bg-white text-white max-[899px]:h-auto max-[899px]:min-h-0 ${ready ? 'is-in' : ''}`}>
       {/* STAGE: the drone showreel, and the clip's caption as the one headline (CleanMax-calm: nothing else on the film) */}
       <div ref={viewRef} className="relative isolate overflow-hidden bg-blue-deep max-[899px]:min-h-[64svh]">
-        <video ref={video} key={mobile ? 'm' : 'd'} className="absolute inset-0 -z-10 h-full w-full object-cover" poster="/media/video/hero-drone-poster.webp?v=2"
+        <video ref={video} key={`${variant}${mobile ? 'm' : 'd'}`} className="absolute inset-0 -z-10 h-full w-full object-cover" poster={film.poster}
           muted loop playsInline autoPlay={!reduced} preload="auto" aria-hidden="true" tabIndex={-1} disablePictureInPicture>
-          <source src={mobile ? '/media/video/hero-drone-1280.mp4?v=2' : '/media/video/hero-drone-1920.mp4?v=2'} type="video/mp4" />
+          <source src={mobile ? film.mobile : film.desktop} type="video/mp4" />
         </video>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[5] bg-black/30" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-[5] h-40 bg-[linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0))]" />
@@ -206,11 +226,21 @@ export function HeroA() {
           </div>
         </div>
 
-        {/* scene marker: which of the five clips is playing */}
-        <div aria-hidden="true" className="wrap rv absolute inset-x-0 bottom-[clamp(22px,3.4vh,34px)] flex items-center justify-end gap-3 text-[0.72rem] font-semibold tracking-[0.14em] text-white/80 max-[899px]:justify-center max-[899px]:bottom-14" style={{ '--d': '900ms' } as React.CSSProperties}>
-          <span className="num tabular-nums">0{line + 1}</span>
-          <span className="flex gap-1.5">{CAPTIONS.map((c, i) => <span key={c.text} className={`h-[3px] rounded-full transition-all duration-500 ${i === line ? 'w-8 bg-sun' : 'w-3 bg-white/40'}`} />)}</span>
-          <span className="num tabular-nums text-white/50">05</span>
+        {/* the film switch (Video 1 / Video 2) and the scene marker: which of the five clips is playing */}
+        <div className="wrap rv absolute inset-x-0 bottom-[clamp(22px,3.4vh,34px)] flex items-center justify-between gap-3 min-[900px]:justify-end min-[900px]:gap-6 max-[899px]:bottom-14" style={{ '--d': '900ms' } as React.CSSProperties}>
+          <div role="group" aria-label="Hero video" className="flex gap-1 rounded-full border border-white/25 bg-black/25 p-1 backdrop-blur-sm">
+            {([1, 2] as const).map((n) => (
+              <button key={n} type="button" aria-pressed={variant === n} onClick={() => setVariant(n)}
+                className={`rounded-full px-[clamp(12px,1.2vw,16px)] py-1.5 text-[0.72rem] font-semibold tracking-[0.08em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${variant === n ? 'bg-sun text-blue-deep' : 'text-white/85 hover:bg-white/15 hover:text-white'}`}>
+                Video {n}
+              </button>
+            ))}
+          </div>
+          <div aria-hidden="true" className="flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.14em] text-white/80">
+            <span className="num tabular-nums">0{line + 1}</span>
+            <span className="flex gap-1.5">{CAPTIONS.map((c, i) => <span key={c.text} className={`h-[3px] rounded-full transition-all duration-500 ${i === line ? 'w-8 bg-sun' : 'w-3 bg-white/40'}`} />)}</span>
+            <span className="num tabular-nums text-white/50">05</span>
+          </div>
         </div>
       </div>
 

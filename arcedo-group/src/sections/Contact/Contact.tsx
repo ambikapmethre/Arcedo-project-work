@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { BatteryCharging, Briefcase, Building2, ChevronDown, Compass, Handshake, House, Lock, Mail, MessageSquareText, Network, Phone, PlugZap, Recycle, Sun, Timer, User, Wrench, type LucideIcon } from 'lucide-react';
 import { NEEDS } from '../../pages/kit';
+import { assets } from '../../data/assets';
 import { contact } from '../../data/content';
 import { useInView } from '../../hooks';
 import { Link } from '../../router';
@@ -62,9 +63,9 @@ export function Contact() {
 
         <div className="mt-[clamp(28px,3vw,48px)] grid gap-5 lg:mt-[clamp(14px,2.6vh,36px)] lg:grid-cols-12">
           {/* the people behind the reply */}
-          <aside className="ct-card relative isolate flex min-h-[300px] flex-col justify-end lg:min-h-0 overflow-hidden rounded-[28px] p-[clamp(20px,2.4vw,32px)] text-white lg:col-span-4">
-            <span aria-hidden="true" className="brand-fill absolute inset-0 -z-20" />
-            <img src="/brand-mark.webp" alt="" aria-hidden="true" className="absolute left-[clamp(20px,2.4vw,32px)] top-[clamp(20px,2.4vw,32px)] h-10 w-10 opacity-90" />
+          <aside className="ct-card relative isolate flex min-h-[440px] flex-col justify-end lg:min-h-0 overflow-hidden rounded-[28px] p-[clamp(20px,2.4vw,32px)] text-white lg:col-span-4">
+            <img src={assets.homeEnergyGoals.src} alt="" className="ct-photo absolute inset-0 -z-20 h-full w-full object-cover object-[50%_30%]" loading="lazy" />
+            <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.28)_0%,rgba(0,0,0,0)_28%,rgba(0,0,0,.4)_56%,rgba(0,0,0,.86)_100%)]" />
             <div className="grid gap-2.5">
               <a href={contact.phoneHref} className="ct-direct"><span className="ct-ico"><Phone size={17} /></span><span className="truncate">{contact.phone}</span></a>
               <a href={`mailto:${contact.email}`} className="ct-direct"><span className="ct-ico"><Mail size={17} /></span><span className="truncate">{contact.email}</span></a>

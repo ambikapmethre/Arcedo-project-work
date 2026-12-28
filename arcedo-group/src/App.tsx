@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SmoothScroll, useScrollTo } from './components/motion/SmoothScroll';
+import { useSectionSnap } from './components/motion/SectionSnap';
 import { Header } from './components/navigation/Header';
 import { Footer } from './components/layout/Footer';
 import { SunCursor } from './components/ui/SunCursor';
@@ -22,8 +23,10 @@ import { HOME, notFound, routes } from './pages/routes';
     section (GlobalPresence) is kept by the user's choice. The standards block lives on /credentials/certifications/. */
 function HomePage() {
   // one wrapper element: pinned sections get wrapped by GSAP, so React removes this container rather than each section
+  const root = useRef<HTMLDivElement>(null);
+  useSectionSnap(root); // desktop: one scroll gesture = one section
   return (
-    <div>
+    <div ref={root}>
       <Hero />
       <Timeline />
       <EnergyEcosystem />

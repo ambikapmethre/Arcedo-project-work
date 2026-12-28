@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CalendarDays, ChevronDown, Mail, MapPin } from 'lucide-react';
 import { Reveal, RevealHeading } from '../components/ui';
 import { Link } from '../router';
-import { assets, type AssetKey } from '../data/assets';
+import { assets, posOf, type AssetKey } from '../data/assets';
 import { clientLogos, contact } from '../data/content';
 import { LOGO_RATIO } from '../data/logoRatios';
 import { BzHead, BzHero, BzSection } from './biz';
@@ -53,10 +53,11 @@ const PROJECTS = [
 const dash = (s: string) => s; // the draft leaves these blank (a client note), so the cell stays empty
 
 const FEATURED: { image: AssetKey; title: string; meta: string; text: string }[] = [
-  { image: 'floatingTuticorinB', title: '24 MWp floating solar', meta: 'Southern Petroleum Industrial Corporation · Tamil Nadu, India · 2019', text: 'Clean power on water, with no land needed.' },
+  { image: 'credentialsFloating', title: '24 MWp floating solar', meta: 'Southern Petroleum Industrial Corporation · Tamil Nadu, India · 2019', text: 'Clean power on water, with no land needed.' },
   { image: 'bessCampus', title: '3.6 MWp solar + 3.5 MWh storage', meta: 'Capgemini · Mumbai, India · 2023', text: 'Solar and batteries built as one system for a corporate campus.' },
-  { image: 'carparkBbsr', title: '650 kWp car-park deck solar', meta: 'Multinational technology company · Odisha, India · 2019', text: 'A solar canopy on the top deck of a working multi-level car park.' },
+  { image: 'credentialsCarPark', title: '650 kWp car-park deck solar', meta: 'Multinational technology company · Odisha, India · 2019', text: 'A solar canopy on the top deck of a working multi-level car park.' },
   { image: 'capgeminiCampus', title: '5.8 MWp campus solar', meta: 'Capgemini · Mumbai, India', text: 'Rooftop, ground-mounted and carport arrays on one campus.' },
+  { image: 'credentialsStatue', title: '800 kWp Rooftop Solar', meta: 'Statue of Equality · Hyderabad, India', text: 'An 800 kWp rooftop solar installation at the Statue of Equality in Hyderabad.' },
 ];
 
 /* optical logo sizing: equal visual area whatever the logo's shape */
@@ -95,7 +96,7 @@ function FeaturedProjects() {
                   </button>
                   <div className="fp-body">
                     <div className="min-h-0">
-                      <img src={assets[f.image].src} alt={assets[f.image].alt} loading="lazy" className="fp-thumb" />
+                      <img src={assets[f.image].src} alt={assets[f.image].alt} loading="lazy" className={`fp-thumb${posOf(f.image) ? ` ${posOf(f.image)}` : ''}`} />
                       <p className="pt-2 text-[0.84rem] font-semibold text-[var(--sun-text)]">{f.meta}</p>
                       <p className="mt-2 pb-1 text-[1rem] leading-relaxed text-ink-soft">{f.text}</p>
                     </div>
@@ -106,7 +107,7 @@ function FeaturedProjects() {
           </ol>
           <Reveal className="fp-stage">
             {FEATURED.map((f, i) => (
-              <img key={f.image} src={assets[f.image].src} alt="" aria-hidden="true" loading="lazy" className={`fp-img${active === i ? ' is-active' : ''}`} />
+              <img key={f.image} src={assets[f.image].src} alt="" aria-hidden="true" loading="lazy" className={`fp-img${active === i ? ' is-active' : ''}${posOf(f.image) ? ` ${posOf(f.image)}` : ''}`} />
             ))}
             <span aria-hidden="true" className="fp-shade" />
             <div aria-hidden="true" className="fp-cap">
@@ -188,7 +189,7 @@ function ProjectLedger() {
 export function ProjectsPage() {
   return (
     <>
-      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials (Projects)' }]} title="Proven on roofs, land," accent="water and car parks" image="capgeminiTopDown"
+      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials (Projects)' }]} title="Proven on roofs, land," accent="water and car parks" image="credentialsTopBanner"
         lead="Since 2016 we have delivered 500+ MW of clean energy for global corporations, manufacturers, institutions and utilities in five countries. Filter by type to see projects like yours."
         ctas={[{ label: 'Discuss a project like yours', to: '/contact-us/' }, { label: 'See certifications and awards', to: '/credentials/certifications/' }]}
         facts="500+ MW installed · 650+ MW engineering consultancy · 110+ MW under O&M" />
@@ -324,7 +325,7 @@ export function CertificationsPage() {
 /* ---------------------------------------------------------------- /news-and-events/ */
 type NewsItem = { year: string; kind: string; text: string; img?: string; alt?: string; place?: string };
 const NEWS: NewsItem[] = [
-  { year: '2026', kind: 'Milestone', text: 'Our developer portfolio reaches 5 MWp, on the way to our 100 MWp goal for 2028.' },
+  { year: '2026', kind: 'Milestone', text: 'Our developer portfolio reaches 5 MWp, on the way to our 100 MWp goal for 2028.', img: assets.newsDeveloper.src, alt: assets.newsDeveloper.alt },
   { year: '2025', kind: 'Project', text: 'A 400 kWp solar PV and EV charging dock goes live at Capgemini\'s Mumbai campus.', place: 'Mumbai' },
   { year: '2024', kind: 'Expansion', text: 'Arcedo opens its UAE office in Business Bay, Dubai, to serve clients across the Gulf region.', place: 'Business Bay, Dubai' },
   { year: '2023', kind: 'Award', text: 'Arcedo wins the BESS Excellence Award from Solar Quarter for its battery storage work.', img: '/recognition/solarquarter-bess-2023.webp', alt: 'BESS Excellence Award, Solar Quarter, 2023' },
@@ -356,7 +357,7 @@ function NewsStory({ n, lead, delay }: { n: NewsItem; lead?: boolean; delay: num
 export function NewsPage() {
   return (
     <>
-      <BzHero crumbs={[{ label: 'Home', to: '/' }, { label: 'News and Events' }]} title="News and" accent="events" image="floatingArray" layout="wide"
+      <BzHero crumbs={[{ label: 'Home', to: '/' }, { label: 'News and Events' }]} title="News and" accent="events" image="newsTopBanner" layout="wide"
         lead="Projects, milestones, awards and the events where you can meet our team." />
 
       <BzSection id="latest-news">
@@ -385,6 +386,7 @@ export function NewsPage() {
         <div className="nw-ins">
           <div className="nw-ins-side">
             <BzHead id="insights" title="" accent="Insights" intro="Articles from the current arcedo.net blog move here, refreshed for a global audience:" />
+            <Reveal as="figure" className="nw-ins-fig"><img src={assets.newsInsights.src} alt={assets.newsInsights.alt} loading="lazy" /></Reveal>
           </div>
           <ol className="nw-list">
             {INSIGHTS.map((t, i) => (

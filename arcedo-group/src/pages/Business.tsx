@@ -1,12 +1,12 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Calculator, Landmark } from 'lucide-react';
 import { Reveal } from '../components/ui';
-import { assets } from '../data/assets';
+import { assets, type AssetKey } from '../data/assets';
 import { companies } from '../data/companies';
 import { Link } from '../router';
 import { InquirySection } from './kit';
 import {
-  BzBand, BzCta, BzEnquire, BzExplorer, BzFaq, BzHead, BzHero, BzIndex, BzLedger, BzLink, BzNav, MENU, BzAside, BzRail, BzRelated, BzSection, BzSpecs,
+  BzBand, BzCta, BzEnquire, BzExplorer, BzFaq, BzHead, BzHero, BzIndex, BzLedger, BzLink, BzNav, MENU, BzPhoto, BzAside, BzRail, BzRelated, BzSection, BzSpecs,
 } from './biz';
 
 /* Copy: "Arcedo Group.html" (global draft, Stage 9), Business Solutions pages. Client notes ([CLIENT], [TBC]) are not shown,
@@ -33,6 +33,7 @@ function GroupExplorer() {
   const [i, setI] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const c = co(ORDER[i]);
+  const ph = c.id === 'arcedo-systems' ? assets.bsArcedoSystems : undefined;
   const go = (k: number) => { const n = (k + ORDER.length) % ORDER.length; setI(n); tabs.current[n]?.focus(); };
   const key = (e: KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); }
@@ -53,7 +54,7 @@ function GroupExplorer() {
         ))}
       </div>
       <div role="tabpanel" id="bzo-panel" aria-labelledby={`bzo-tab-${c.id}`} className="bzo-panel" key={c.id}>
-        <figure className="bzo-ph bzo-ph--logo"><img src={c.logo} alt="" loading="lazy" /></figure>
+        {ph ? <figure className="bzo-ph"><img src={ph.src} alt={ph.alt} loading="lazy" /></figure> : <figure className="bzo-ph bzo-ph--logo"><img src={c.logo} alt="" loading="lazy" /></figure>}
         <div className="bzo-copy">
           <img src={c.logo} alt="" className="bzo-logo" />
           <h3 className="bzo-line">{c.name}</h3>
@@ -65,24 +66,25 @@ function GroupExplorer() {
   );
 }
 
+const STAGE_IMG: AssetKey[] = ['bsGenerate', 'bsStoreUse', 'bsRenew'];
 const STAGES: { k: string; text: string; ids: string[] }[] = [
   { k: 'Generate', text: 'Arcedo Systems builds solar for businesses and utilities, Alt+ supplies clean power from plants it owns, and Suryon brings solar to homes.', ids: ['arcedo-systems', 'alt-plus', 'suryon'] },
   { k: 'Store and use', text: 'Storen stores clean power and keeps sites running, and Vigor EV puts it into electric vehicles.', ids: ['storen', 'vigor-ev'] },
   { k: 'Renew', text: 'EcoLoop recovers materials from panels and batteries at the end of their life.', ids: ['ecoloop'] },
 ];
-const SECTORS: { t: string; p: string }[] = [
-  { t: 'Technology and IT campuses', p: 'Daytime load that matches solar output.' },
+const SECTORS: { t: string; p: string; img?: AssetKey }[] = [
+  { t: 'Technology and IT campuses', p: 'Daytime load that matches solar output.', img: 'bsItCampuses' },
   { t: 'Manufacturing and industry', p: 'Cut energy costs and carbon emissions per unit made.' },
-  { t: 'Warehousing and logistics', p: 'Large roofs and EV fleets.' },
-  { t: 'Public sector and infrastructure', p: 'Approved supplier for government and public-sector projects in India.' },
-  { t: 'Healthcare and education', p: 'Reliable, lower-cost power for hospitals, universities and schools.' },
+  { t: 'Warehousing and logistics', p: 'Large roofs and EV fleets.', img: 'bsSector1' },
+  { t: 'Public sector and infrastructure', p: 'Approved supplier for government and public-sector projects in India.', img: 'bsSector2' },
+  { t: 'Healthcare and education', p: 'Reliable, lower-cost power for hospitals, universities and schools.', img: 'bsSector3' },
   { t: 'Utilities and developers', p: 'Utility-scale solar, storage and grid services.' },
 ];
 
 function Sectors() {
   const [on, setOn] = useState(0);
   return (
-    <div className="bzsec bzsec--solo">
+    <div className="bzsec">
       <ul>
         {SECTORS.map((s, i) => (
           <Reveal as="li" key={s.t} delay={i * 60}>
@@ -94,6 +96,9 @@ function Sectors() {
           </Reveal>
         ))}
       </ul>
+      <div aria-hidden="true" className="bzsec-fig">
+        {SECTORS.map((s, i) => s.img && <img key={s.t} src={assets[s.img].src} alt="" loading="lazy" className={on === i ? 'is-on' : ''} />)}
+      </div>
     </div>
   );
 }
@@ -117,6 +122,7 @@ export function BusinessesPage() {
         <ol className="bzc">
           {STAGES.map((s, i) => (
             <Reveal as="li" key={s.k} delay={i * 110} className="bzc-stage">
+              <figure className="bzc-ph"><img src={assets[STAGE_IMG[i]].src} alt={assets[STAGE_IMG[i]].alt} loading="lazy" decoding="async" /></figure>
               <div className="bzc-k"><span aria-hidden="true" className="num">{String(i + 1).padStart(2, '0')}</span><h3>{s.k}</h3></div>
               <p className="bzc-p">{s.text}</p>
               <div className="bzc-cos">
@@ -141,17 +147,17 @@ export function BusinessesPage() {
 }
 
 /* ---------------------------------------------------------------- /business-solutions/solar-epc/ */
-const EPC_STAGES: { t: string; p: string }[] = [
-  { t: 'Advisory and consultancy', p: 'Feasibility studies, owner\'s engineering, project management and quality control, including for projects built by others.' },
-  { t: 'Design and engineering', p: 'Our in-house engineers design each system around your site, your load and your budget.' },
-  { t: 'Procurement and construction', p: 'Tier 1 equipment and careful, phased construction, from concept to commissioning.' },
+const EPC_STAGES: { t: string; p: string; img?: AssetKey }[] = [
+  { t: 'Advisory and consultancy', p: 'Feasibility studies, owner\'s engineering, project management and quality control, including for projects built by others.', img: 'epcAdvisory' },
+  { t: 'Design and engineering', p: 'Our in-house engineers design each system around your site, your load and your budget.', img: 'epcDesign' },
+  { t: 'Procurement and construction', p: 'Tier 1 equipment and careful, phased construction, from concept to commissioning.', img: 'epcProcurement' },
   { t: 'Operations and maintenance', p: 'Routine inspection, cleaning, repairs and troubleshooting, backed by 24/7 monitoring.' },
 ];
 
 export function SolarEpcPage() {
   return (
     <>
-      <BzHero crumbs={crumbs('Arcedo Systems')} logo={co('arcedo-systems').logo} logoAlt="Arcedo Systems" title="Solar plants engineered, built" accent="and kept performing" image="capgeminiAerial" layout="wide"
+      <BzHero crumbs={crumbs('Arcedo Systems')} logo={co('arcedo-systems').logo} logoAlt="Arcedo Systems" title="Solar plants engineered, built" accent="and kept performing" image="epcTopBanner" layout="wide"
         lead="Arcedo Systems is the group's solar engineering company. We develop, engineer, build and operate solar plants for businesses and utilities, with one in-house team from concept to commissioning and beyond."
         cta={{ label: 'Discuss your project', to: '#enquire' }} cta2={{ label: 'See solar projects', to: '/credentials/' }}
         facts={[{ v: '500+ MW', l: 'installed' }, { v: '650+ MW', l: 'engineering consultancy' }, { v: '110+ MW', l: 'under O&M' }, { v: 'ISO', l: '9001, 14001 and 45001' }]} />
@@ -162,7 +168,7 @@ export function SolarEpcPage() {
         <ol className="bzg">
           {EPC_STAGES.map((s, i) => (
             <Reveal as="li" key={s.t} delay={i * 90} className="bzg-i">
-              <span aria-hidden="true" className="bzg-brand" />
+              {s.img ? <img src={assets[s.img].src} alt={assets[s.img].alt} loading="lazy" /> : <span aria-hidden="true" className="bzg-brand" />}
               <div className="bzg-c" tabIndex={0}>
                 <span className="num">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{s.t}</h3>
@@ -177,8 +183,8 @@ export function SolarEpcPage() {
         <BzHead id="sites" title="Solar for every" accent="kind of site" intro="Every system connects to the grid so that the power is used efficiently, and surplus power can be credited back where local rules allow." />
         <BzExplorer items={[
           { title: 'Rooftop solar', text: 'Metal-sheet and concrete roofs on factories, warehouses and campuses. Up to 5 MW on a single client\'s roofs.', image: 'hindwareRoof' },
-          { title: 'Ground-mounted plants', text: 'Utility-scale plants, and plants that supply a single company\'s own sites, on open land from 1 MWp to 44 MW.', image: 'greenkoAerial' },
-          { title: 'Solar carports and car-park decks', text: 'Canopies over open parking and on the top decks of multi-level car parks, ready for EV charging.', image: 'carparkDeck' },
+          { title: 'Ground-mounted plants', text: 'Utility-scale plants, and plants that supply a single company\'s own sites, on open land from 1 MWp to 44 MW.', image: 'epcGround' },
+          { title: 'Solar carports and car-park decks', text: 'Canopies over open parking and on the top decks of multi-level car parks, ready for EV charging.', image: 'epcCarPark' },
           { title: 'Floating solar', text: 'Plants on reservoirs, lakes and ponds, with no land needed.', image: 'floatingTuticorinA' },
           { title: 'Fuel stations', text: 'Solar on fuel station roofs in cities and rural areas, including sites with a weak or no grid connection.' },
         ]} />
@@ -186,7 +192,7 @@ export function SolarEpcPage() {
 
       <BzSection id="epc">
         <BzHead id="epc" title="What EPC" accent="covers" />
-        <BzRail image="siteSurvey" items={[
+        <BzRail image="epcSurvey" items={[
           { title: 'Survey and design', text: 'Site survey, energy modeling, structural checks and a design that fits your load.' },
           { title: 'Procurement', text: 'Tier 1 modules, inverters and balance of system from global manufacturers.' },
           { title: 'Permits and grid connection', text: 'We handle approvals with local authorities and the utility.' },
@@ -203,6 +209,7 @@ export function SolarEpcPage() {
             <Reveal delay={120}><p className="bz-note">We work for developers and investors building portfolios, companies building plants for their own use and public-sector bodies that need independent supervision. When we act as your consultant on a project, we do not bid to build it.</p></Reveal>
           </div>
           <div>
+          <BzPhoto image="epcDesignReview" ratio="cine" className="mb-4" />
           <BzIndex items={[
             { title: 'Design review', text: 'We check layouts, yield models and electrical designs before construction starts.' },
             { title: 'Equipment and factory inspection', text: 'We check modules, inverters and structures against specification.' },
@@ -214,7 +221,7 @@ export function SolarEpcPage() {
         </div>
       </BzSection>
 
-      <BzBand id="om">
+      <BzBand id="om" image="epcOm">
         <h2 id="om-t" className="bz-h2">Operations and <span className="text-sun">maintenance</span></h2>
         <p className="mt-5">We monitor, maintain and optimize solar and storage plants for their whole life, including plants built by other companies. 110+ MW of plants are under our care.</p>
         <ul className="bz-om">
@@ -225,7 +232,7 @@ export function SolarEpcPage() {
         <p className="mt-5 text-[0.95rem]">Our monitoring platform gives you 24/7 real-time monitoring and performance analytics, fault detection with instant alerts, remote troubleshooting with rapid technician dispatch, and automated reporting.</p>
       </BzBand>
 
-      <BzSection id="why" tone="blue">
+      <BzSection id="why" tone="blue" bg="epcWhy">
         <BzHead id="why" title="Why work with" accent="Arcedo Systems" light />
         <ul className="bzw bzw--4">
           {[
@@ -239,7 +246,7 @@ export function SolarEpcPage() {
 
       <BzSection id="projects">
         <BzHead id="projects" title="Selected" accent="projects" aside={<BzLink to="/credentials/">See all projects</BzLink>} />
-        <BzLedger rows={[
+        <BzLedger image="epcSelected" rows={[
           { cap: '44 MW', title: 'ground-mounted plant', meta: 'CME Energy Solutions · India · 2019' },
           { cap: '25 MW', title: 'ground-mounted plant', meta: 'Greenko · India · 2018' },
           { cap: '5.8 MWp', title: 'campus solar', meta: 'Capgemini · Mumbai · rooftop, ground-mounted and carport' },
@@ -267,7 +274,7 @@ export function SolarEpcPage() {
 export function CleanPowerPage() {
   return (
     <>
-      <BzHero crumbs={crumbs('Alt+')} logo={co('alt-plus').logo} logoAlt="Alt+" title="Clean power without" accent="owning a plant" image="groundMountSite" layout="frame"
+      <BzHero crumbs={crumbs('Alt+')} logo={co('alt-plus').logo} logoAlt="Alt+" title="Clean power without" accent="owning a plant" image="cleanPowerTopBanner" layout="frame"
         lead="Alt+ is Arcedo Group's independent power producer. It develops, finances, owns and runs solar plants, and supplies the power they make to businesses under long-term agreements."
         cta={{ label: 'Talk to Alt+', to: '#enquire' }} cta2={{ label: 'See our projects', to: '/credentials/' }}
         facts={[{ v: '5 MWp', l: 'developer portfolio (2026)' }, { pre: 'Next milestone:', v: '100 MWp', l: 'by 2028' }]} />
@@ -275,7 +282,7 @@ export function CleanPowerPage() {
 
       <BzSection id="how">
         <BzHead id="how" title="How it" accent="works" />
-        <BzRail items={[
+        <BzRail image="cleanPowerDevelop" reverse items={[
           { title: 'Develop', text: 'We find the site, model the returns and secure the approvals.' },
           { title: 'Finance', text: 'In-house financing from Arcedo Group, with local, regional and international finance partners.' },
           { title: 'Build', text: 'Engineering and construction by our sister company Arcedo Systems.' },
@@ -445,7 +452,7 @@ export function StoragePage() {
 
       <BzSection id="technology" tone="blue">
         <BzHead id="technology" title="" accent="Technology" intro="LFP chemistry is thermally stable, which suits hot climates and long daily cycling." light />
-        <BzAside image="bessRacksA" reverse>
+        <BzAside image="storageTechnology" reverse>
         <BzSpecs light rows={[
           { k: 'Cell chemistry', v: 'Tier 1 prismatic lithium iron phosphate (LFP)' },
           { k: 'Cycle life', v: 'More than 6,000 cycles at 80% depth of discharge' },
@@ -473,7 +480,7 @@ export function StoragePage() {
         </ul>
       </BzSection>
 
-      <BzBand id="microgrids" align="right">
+      <BzBand id="microgrids" image="storageMicrogrids" align="right">
         <h2 id="microgrids-t" className="bz-h2"><span className="text-sun">Microgrids</span></h2>
         <p className="mt-5">A microgrid combines solar, Storen battery storage and the EMS to power a site on its own or alongside a weak grid, with far less diesel. It suits remote industrial and mining sites, islands, resorts and off-grid communities, and critical facilities such as hospitals and data rooms.</p>
       </BzBand>
@@ -490,7 +497,7 @@ export function StoragePage() {
 
       <BzSection id="proven">
         <BzHead id="proven" title="Proven" accent="delivery" aside={<BzLink to="/credentials/">See all projects</BzLink>} />
-        <BzLedger rows={[
+        <BzLedger image="storageProven" reverse rows={[
           { cap: '3.5 MWh', title: 'storage + 3.6 MWp solar', meta: 'Capgemini corporate IT campus, Mumbai, India · 2023' },
           { cap: '2.5 MWh', title: '+ 1 MWp', meta: 'Noida, India · a dense city site, where bifacial modules save space' },
           { cap: '500 kWh', title: '+ 350 kWp', meta: 'Saudi Arabia · liquid-cooled for high heat' },
@@ -561,7 +568,7 @@ export function EvPage() {
         <Reveal><p className="bzpw-note">Across the range: real-time monitoring and remote diagnostics, multiple safety protections, IP54 enclosures and a 24/7 commercial-grade design.</p></Reveal>
       </BzSection>
 
-      <BzSection id="values" tone="blue">
+      <BzSection id="values" tone="blue" bg="evValues">
         <BzHead id="values" title="What Vigor" accent="EV stands for" light />
         <ul className="bzw bzw--4">
           {[
@@ -617,10 +624,11 @@ export function RecyclingPage() {
         <BzHead id="recycle" title="What we" accent="recycle" />
         <div className="bzrec">
           {[
-            { t: 'Solar PV modules', p: 'Safe dismantling, separation of glass, aluminum frames and cells, and recovery of silicon, copper and silver.', els: PV },
-            { t: 'Lithium-ion batteries', p: 'Safe collection, discharge and transport, sorting by chemistry (LFP and NMC), and recovery of lithium, nickel, cobalt and copper.', els: LI },
+            { t: 'Solar PV modules', p: 'Safe dismantling, separation of glass, aluminum frames and cells, and recovery of silicon, copper and silver.', els: PV, img: 'recyclingPv' as AssetKey },
+            { t: 'Lithium-ion batteries', p: 'Safe collection, discharge and transport, sorting by chemistry (LFP and NMC), and recovery of lithium, nickel, cobalt and copper.', els: LI, img: undefined as AssetKey | undefined },
           ].map((c, i) => (
             <Reveal key={c.t} delay={i * 120} className="bzrec-col">
+              {c.img ? <figure className="bzrec-ph"><img src={assets[c.img].src} alt={assets[c.img].alt} loading="lazy" decoding="async" /></figure> : <figure aria-hidden="true" className="bzrec-ph brand-fill" />}
               <h3>{c.t}</h3>
               <p>{c.p}</p>
               <ul className="bzrec-els" aria-label={`Materials recovered from ${c.t.toLowerCase()}`}>

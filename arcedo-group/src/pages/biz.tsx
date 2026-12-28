@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { Arrow, Reveal, RevealHeading } from '../components/ui';
-import { assets, type AssetKey } from '../data/assets';
+import { assets, posOf, type AssetKey } from '../data/assets';
 import { companies } from '../data/companies';
 import { Link } from '../router';
 import { useScrollTo } from '../components/motion/SmoothScroll';
@@ -89,7 +89,7 @@ export function BzHero({ crumbs, logo, logoAlt, title, accent, lead, image, layo
   );
   const fig = (
     <figure className="bzh-fig">
-      <div className="rv-mask is-in bzh-img"><img src={a.src} alt={a.alt} fetchPriority="high" /></div>
+      <div className="rv-mask is-in bzh-img"><img src={a.src} alt={a.alt} fetchPriority="high" className={posOf(image)} /></div>
       {cap && <figcaption>{cap}</figcaption>}
     </figure>
   );

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ChevronDown, Mail, Phone } from 'lucide-react';
 import { Arrow, Reveal, RevealHeading } from '../components/ui';
 import { Link } from '../router';
-import { assets, type AssetKey } from '../data/assets';
+import { assets, posOf, type AssetKey } from '../data/assets';
 import { contact } from '../data/content';
 
 /* =========================================================================================
@@ -31,7 +31,7 @@ export function PageHero({ crumbs, title, accent, lead, ctas = [], facts, image,
   const a = assets[image];
   return (
     <section className="relative isolate overflow-hidden bg-navy text-white" aria-labelledby="page-title">
-      <img src={a.src} alt="" className="pg-kb absolute inset-0 -z-20 h-full w-full object-cover" />
+      <img src={a.src} alt="" className={`pg-kb absolute inset-0 -z-20 h-full w-full object-cover${posOf(image) ? ` ${posOf(image)}` : ''}`} />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(2,98,166,.95)_0%,rgba(2,98,166,.82)_42%,rgba(2,98,166,.35)_100%)]" />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-[linear-gradient(0deg,rgba(2,98,166,.85),transparent)]" />
       <div className="wrap flex min-h-[min(88svh,760px)] flex-col justify-end pb-[clamp(36px,6vh,64px)] pt-[calc(var(--header-h)+48px)]">

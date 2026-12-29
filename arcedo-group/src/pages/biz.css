@@ -250,7 +250,7 @@
 
 /* ================================================================== page-specific compositions */
 
-/* overview: solution explorer (six companies) */
+/* overview: solution explorer (seven companies) */
 .bzo { display: grid; gap: 0; border-top: 1px solid var(--bz-line); }
 @media (min-width: 1024px) { .bzo { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); border-top: 0; gap: clamp(32px, 4vw, 64px); } }
 .bzo-tabs { display: grid; align-content: start; }
@@ -815,7 +815,7 @@
   .nw-story:not(.nw-story--lead) .nw-place svg { width: 20px; height: 20px; }
 }
 
-/* phones: text links ("Visit suryon.in", "See all projects") get a 44px tap height */
+/* phones: text links ("Visit suryon.in", "See our credentials") get a 44px tap height */
 @media (max-width: 767px) { .bz-link { min-height: 44px; } }
 
 

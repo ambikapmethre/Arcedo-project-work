@@ -27,6 +27,17 @@ export const regions: Region[] = [
   { id: 'usa', name: 'USA', lat: 37.1, lon: -95.7, status: 'office', note: 'Office in Raleigh, North Carolina (Solar Semi Microgrid LLC).' },
 ];
 
+/* ---------- India counter (home page): projects, energy generated and CO2 saved in India ----------
+   Figures from Arcedo (29 Dec 2026). An entry whose value is null is not shown; the project count is still to come:
+   fill its value (e.g. '120+') and it appears first. */
+export const indiaCounter: { value: string | null; unit?: string; label: string }[] = [
+  { value: null, label: 'Projects in India' },
+  { value: '1.2K', unit: 'GWh', label: 'Green energy generated' },
+  { value: '810K+', unit: 't', label: 'CO\u2082 emissions avoided (estimated)' },
+];
+export const indiaCounterShown = indiaCounter.filter((c) => !!c.value);
+export const indiaCounterReady = indiaCounterShown.length > 0;
+
 /* ---------- corporate scale (PPT slide 2) ---------- */
 export type Stat = { value: number; prefix?: string; suffix: string; label: string; context: string };
 export const stats: Stat[] = [
@@ -161,6 +172,7 @@ export const nav = [
   { id: 'home', label: 'Home', to: '/' },
   { id: 'know', label: 'Know Us', to: '/know-us/', mega: 'know' as const },
   { id: 'business', label: 'Business Solutions', to: '/business-solutions/', mega: 'business' as const },
-  { id: 'credentials', label: 'Credentials (Projects)', to: '/credentials/', mega: 'credentials' as const },
+  { id: 'credentials', label: 'Credentials', to: '/credentials/', mega: 'credentials' as const },
   { id: 'news', label: 'News and Events', to: '/news-and-events/' },
+  { id: 'investors', label: 'Investor Relations', to: '/investor-relations/' },
 ];

@@ -18,17 +18,18 @@ const crumbs = (label: string) => [{ label: 'Home', to: '/' }, { label: 'Busines
 const Enquire = () => <BzEnquire><InquirySection /></BzEnquire>;
 
 /* ---------------------------------------------------------------- /business-solutions/ */
-const ORDER = ['arcedo-systems', 'alt-plus', 'suryon', 'storen', 'vigor-ev', 'ecoloop'];
+const ORDER = ['arcedo-systems', 'alt-plus', 'suryon', 'storen', 'as-mena', 'vigor-ev', 'ecoloop'];
 const OVERVIEW: Record<string, string> = {
   'arcedo-systems': 'Solar engineering, procurement and construction (EPC), engineering consultancy and operations and maintenance (O&M) for business and utility plants.',
   'alt-plus': 'Develops, finances, owns and runs solar plants, and supplies the clean power they make.',
+  'as-mena': 'A S MENA Solar Energy Systems Installation LLC is our UAE company, in Dubai Investment Park, Dubai.',
   suryon: 'Rooftop solar for homes and residential communities in India, from a free home check to subsidy support.',
   storen: 'LFP battery energy storage for utilities, industry and commercial sites, and microgrids for sites the grid can\'t serve well.',
   'vigor-ev': 'DC fast EV chargers from 60 to 240 kW for highways, city hubs and fleets, plus franchise models for site owners.',
   ecoloop: 'Recycling for end-of-life solar panels and lithium-ion batteries.',
 };
 
-/* the six companies as a tabbed explorer: names on the left, one company at a time on the right */
+/* the seven companies as a tabbed explorer: names on the left, one company at a time on the right */
 function GroupExplorer() {
   const [i, setI] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -59,7 +60,7 @@ function GroupExplorer() {
           <img src={c.logo} alt="" className="bzo-logo" />
           <h3 className="bzo-line">{c.name}</h3>
           <p className="bzo-text">{OVERVIEW[c.id]}</p>
-          <BzLink to={c.route}>See {c.name}</BzLink>
+          <BzLink to={c.route}>{c.id === 'as-mena' ? 'Contact A S MENA' : `See ${c.name}`}</BzLink>
         </div>
       </div>
     </div>
@@ -106,7 +107,7 @@ function Sectors() {
 export function BusinessesPage() {
   return (
     <>
-      <BzHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Business Solutions' }]} title="Six businesses, one" accent="clean energy group" image="campusAerial" layout="bleed"
+      <BzHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Business Solutions' }]} title="Seven businesses, one" accent="clean energy group" image="campusAerial" layout="bleed"
         lead="Each company in Arcedo Group focuses on one part of the energy transition. Together they cover how organizations generate, store and use clean power, and what happens to equipment at end of life."
         cta={{ label: 'Talk to our team', to: '#enquire' }} cta2={{ label: 'See our projects', to: '/credentials/' }}
         facts={[{ v: '10+', l: 'years' }, { v: '500+ MW', l: 'installed' }, { v: '650+ MW', l: 'engineering consultancy' }, { v: '300+', l: 'people in 5 countries' }]} />
@@ -132,7 +133,7 @@ export function BusinessesPage() {
           ))}
         </ol>
         <Reveal className="bzc-note">
-          <p>One inquiry reaches all six companies, so you can plan your whole decarbonization journey with one partner.</p>
+          <p>One inquiry reaches all seven companies, so you can plan your whole decarbonization journey with one partner.</p>
           <BzCta to="#enquire">Talk to our team</BzCta>
         </Reveal>
       </BzSection>
@@ -245,7 +246,7 @@ export function SolarEpcPage() {
       </BzSection>
 
       <BzSection id="projects">
-        <BzHead id="projects" title="Selected" accent="projects" aside={<BzLink to="/credentials/">See all projects</BzLink>} />
+        <BzHead id="projects" title="Selected" accent="projects" aside={<BzLink to="/credentials/">See our credentials</BzLink>} />
         <BzLedger image="epcSelected" rows={[
           { cap: '44 MW', title: 'ground-mounted plant', meta: 'CME Energy Solutions · India · 2019' },
           { cap: '25 MW', title: 'ground-mounted plant', meta: 'Greenko · India · 2018' },
@@ -496,7 +497,7 @@ export function StoragePage() {
       </BzSection>
 
       <BzSection id="proven">
-        <BzHead id="proven" title="Proven" accent="delivery" aside={<BzLink to="/credentials/">See all projects</BzLink>} />
+        <BzHead id="proven" title="Proven" accent="delivery" aside={<BzLink to="/credentials/">See our credentials</BzLink>} />
         <BzLedger image="storageProven" reverse rows={[
           { cap: '3.5 MWh', title: 'storage + 3.6 MWp solar', meta: 'Capgemini corporate IT campus, Mumbai, India · 2023' },
           { cap: '2.5 MWh', title: '+ 1 MWp', meta: 'Noida, India · a dense city site, where bifacial modules save space' },

@@ -116,7 +116,7 @@ export function Header() {
           <div className="wrap py-10">
             <div className="flex items-baseline justify-between">
               <p className="label text-ink-soft">Our businesses</p>
-              <Link to="/business-solutions/" className="link-u text-sm font-semibold text-blue-deep">Six businesses, one clean energy group →</Link>
+              <Link to="/business-solutions/" className="link-u text-sm font-semibold text-blue-deep">Seven businesses, one clean energy group →</Link>
             </div>
             <ul className="mt-4 grid grid-cols-3 gap-x-8 gap-y-2">
               {businesses.map((c) => (
@@ -163,10 +163,11 @@ export function Header() {
               <Link to="/business-solutions/" className="block py-2.5 text-lg font-semibold">Our businesses</Link>
               {businesses.map((c) => <Link key={c.id} to={c.route} className="block py-2.5 text-lg font-semibold">{c.name} <span className="text-sm font-normal text-white/60">· {c.role}</span></Link>)}
             </MobileGroup>
-            <MobileGroup title="Credentials (Projects)">
+            <MobileGroup title="Credentials">
               {credentialLinks.map((l) => <Link key={l.to} to={l.to} className="block py-2.5 text-lg font-semibold">{l.label}</Link>)}
             </MobileGroup>
             <Link to="/news-and-events/" className="block border-b border-white/10 py-4 text-2xl font-bold tracking-tight">News and Events</Link>
+            <Link to="/investor-relations/" className="block border-b border-white/10 py-4 text-2xl font-bold tracking-tight">Investor Relations</Link>
             <Link to="/contact-us/" className="btn mt-8 w-full justify-between"><span>Contact Us</span><span className="arr" aria-hidden="true"><Phone size={16} /></span></Link>
             <a href={contact.phoneHref} className="mt-4 block text-center text-white/75">{contact.phone}</a>
           </nav>
@@ -189,6 +190,7 @@ const NOTE: Record<string, string> = {
   'alt-plus': 'Clean power from solar plants we own and run',
   suryon: 'Rooftop solar for homes and communities',
   storen: 'Battery energy storage and microgrids',
+  'as-mena': 'Our UAE company, in Dubai',
   'vigor-ev': 'DC fast EV charging and networks',
   ecoloop: 'Recycling for solar panels and batteries',
 };

@@ -5,7 +5,7 @@ import type { AssetKey } from './assets';
  * Sources: PPT V6 slides 3, 8–24 (descriptions, taglines) and the group Markdown (names, routes).
  */
 export type Company = {
-  id: 'arcedo-systems' | 'suryon' | 'alt-plus' | 'storen' | 'vigor-ev' | 'ecoloop';
+  id: 'arcedo-systems' | 'suryon' | 'alt-plus' | 'storen' | 'as-mena' | 'vigor-ev' | 'ecoloop';
   name: string;
   role: string; // short descriptor from PPT
   line: string; // PPT tagline
@@ -74,6 +74,20 @@ export const companies: Company[] = [
     photoNote: '3.6 MWp solar + 3.5 MWh BESS, Capgemini, Mumbai',
   },
   {
+    /* our UAE company; it has no page of its own yet, so its links go to Contact Us (as the home page tile does) */
+    id: 'as-mena',
+    name: 'A S MENA',
+    role: 'UAE',
+    line: '',
+    summary: 'Our UAE company, in Dubai Investment Park, Dubai.',
+    points: [],
+    stage: 'UAE',
+    route: '/contact-us/',
+    logo: '/brands/as-mena.webp',
+    status: 'operating',
+    photoNote: '',
+  },
+  {
     id: 'vigor-ev',
     name: 'Vigor EV',
     role: 'EV charging',
@@ -102,4 +116,4 @@ export const companies: Company[] = [
 ];
 
 /** Menu and footer order, as in the sitemap (Business Solutions). */
-export const businesses = ['arcedo-systems', 'alt-plus', 'suryon', 'storen', 'vigor-ev', 'ecoloop'].map((id) => companies.find((c) => c.id === id)!);
+export const businesses = ['arcedo-systems', 'alt-plus', 'suryon', 'storen', 'as-mena', 'vigor-ev', 'ecoloop'].map((id) => companies.find((c) => c.id === id)!);

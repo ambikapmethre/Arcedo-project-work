@@ -1,4 +1,4 @@
-import { Mail, Phone, ShieldCheck } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 import { businesses } from '../../data/companies';
 import { contact, credentialLinks, knowUsLinks } from '../../data/content';
 import { assets } from '../../data/assets';
@@ -6,17 +6,16 @@ import { Link } from '../../router';
 
 /*
  * Footer on every page (Arcedo Sitemap.html), kept compact in three bands:
- *  1. the brand (logo, summary, phone, email, social links) beside the link columns; the ISO badges sit under
- *     Credentials and link to the certificates page;
+ *  1. the brand (logo, summary, phone, email, social links) beside the link columns;
  *  2. the three offices on one line each;
  *  3. copyright and the policy links.
  * Background: an aerial of ground-mount solar rows, washed in brand blue (deepest behind the text on the left and at
  * the foot, lightest on the right) so the words stay crisp; lazy-loaded. Social links are the ones on the current Arcedo site.
  */
 const OFFICES = [
-  { k: 'India (head office)', lines: ['3rd and 6th Floor, Trendz Techpark', 'Kakatiya Hills, Madhapur', 'Hyderabad 500081, India'] },
-  { k: 'United Arab Emirates', lines: ['Office # 15, One Space, The Green Community', 'Dubai Investment Park, Dubai, UAE'] },
-  { k: 'United States', lines: ['2905 Ashwell Court', 'Raleigh, NC 27603'] },
+  { k: 'Head office · India', lines: ['3rd and 6th Floor, Trendz Techpark', 'Kakatiya Hills, Madhapur', 'Hyderabad 500081, India'] },
+  { k: 'Regional office · UAE', lines: ['Office # 15, One Space, The Green Community', 'Dubai Investment Park, Dubai, UAE'] },
+  { k: 'Regional office · USA', lines: ['2905 Ashwell Court', 'Raleigh, NC 27603'] },
 ];
 
 /* the brand marks, drawn as filled glyphs (24 x 24) so they read as the real logos at small sizes */
@@ -26,19 +25,13 @@ const GLYPH: Record<string, React.ReactNode> = {
   Instagram: <path fillRule="evenodd" d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.25-3.4a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z" />,
   YouTube: <path fillRule="evenodd" d="M23.5 6.2a3 3 0 0 0-2.1-2.12C19.53 3.6 12 3.6 12 3.6s-7.53 0-9.4.48A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.12c1.87.48 9.4.48 9.4.48s7.53 0 9.4-.48a3 3 0 0 0 2.1-2.12A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.25 3.6-6.25 3.6Z" />,
 };
-const SOCIAL = [
-  { name: 'LinkedIn', href: 'https://www.linkedin.com/company/arcedo/' },
-  { name: 'Facebook', href: 'https://www.facebook.com/ArcedoSystems/' },
-  { name: 'Instagram', href: 'https://www.instagram.com/arcedosystems/' },
-  { name: 'YouTube', href: 'https://www.youtube.com/' }, // TODO: Arcedo's channel link, to come from the client
-];
-
-/* the four certificates, named as on the certificates themselves */
-const ISO = [
-  { code: 'ISO 9001', what: 'Quality management' },
-  { code: 'ISO 14001', what: 'Environmental management' },
-  { code: 'ISO 45001', what: 'Occupational health and safety' },
-  { code: 'ISO 26000', what: 'Social responsibility' },
+/* A link with href null is not shown. Still to come from Arcedo: the YouTube channel and the Middle East LinkedIn page. */
+const SOCIAL: { name: string; glyph: string; href: string | null }[] = [
+  { name: 'LinkedIn', glyph: 'LinkedIn', href: 'https://www.linkedin.com/company/arcedo/' },
+  { name: 'LinkedIn (Middle East)', glyph: 'LinkedIn', href: null },
+  { name: 'Facebook', glyph: 'Facebook', href: 'https://www.facebook.com/ArcedoSystems/' },
+  { name: 'Instagram', glyph: 'Instagram', href: 'https://www.instagram.com/arcedosystems/' },
+  { name: 'YouTube', glyph: 'YouTube', href: null },
 ];
 
 export function Footer() {
@@ -51,7 +44,7 @@ export function Footer() {
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#FE9732,#EF9033_35%,#1D75B9_70%,#99C0F9)]" />
 
       <div className="wrap">
-        {/* 1 · brand, direct contact and links (the ISO badges fill the short Credentials column) */}
+        {/* 1 · brand, direct contact and links */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-9 pb-[clamp(28px,3vw,40px)] md:grid-cols-3 lg:grid-cols-[1.45fr_repeat(3,1fr)] lg:gap-10">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <img src={assets.logoLight.src} alt="Arcedo" className="h-9 w-auto" loading="lazy" />
@@ -61,10 +54,10 @@ export function Footer() {
               <a href={`mailto:${contact.email}`} className="ft-contact"><Mail aria-hidden="true" size={15} />{contact.email}</a>
             </div>
             <ul className="mt-5 flex gap-2" aria-label="Arcedo on social media">
-              {SOCIAL.map(({ name, href }) => (
+              {SOCIAL.map(({ name, glyph, href }) => href && (
                 <li key={name}>
                   <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Arcedo on ${name} (opens in a new tab)`} title={name} className="ft-social">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="currentColor">{GLYPH[name]}</svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="currentColor">{GLYPH[glyph]}</svg>
                   </a>
                 </li>
               ))}
@@ -73,6 +66,7 @@ export function Footer() {
           <FooterCol title="Know Us">
             {knowUsLinks.map((l) => <li key={l.to}><Link to={l.to} className="ft-link">{l.label}</Link></li>)}
             <li><Link to="/news-and-events/" className="ft-link">News and Events</Link></li>
+            <li><Link to="/investor-relations/" className="ft-link">Investor Relations</Link></li>
           </FooterCol>
           <FooterCol title="Business Solutions">
             {businesses.map((c) => <li key={c.id}><Link to={c.route} className="ft-link">{c.name}</Link></li>)}
@@ -81,14 +75,6 @@ export function Footer() {
             <FooterCol title="Credentials">
               {credentialLinks.map((l) => <li key={l.to}><Link to={l.to} className="ft-link">{l.label}</Link></li>)}
             </FooterCol>
-            <Link to="/credentials/certifications/" className="group mt-5 block" aria-label="ISO certified: ISO 9001, ISO 14001, ISO 45001 and ISO 26000. View certificates">
-              <span className="flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-white/55"><ShieldCheck aria-hidden="true" size={15} className="text-sun" />ISO certified</span>
-              <span aria-hidden="true" className="mt-2.5 grid max-w-[260px] grid-cols-2 gap-1.5">
-                {ISO.map((c) => (
-                  <span key={c.code} title={c.what} className="rounded-[10px] bg-white/[0.08] px-2.5 py-1.5 text-center text-[0.78rem] font-bold ring-1 ring-white/15 transition-colors duration-300 group-hover:ring-sun/60">{c.code}</span>
-                ))}
-              </span>
-            </Link>
           </div>
         </div>
 

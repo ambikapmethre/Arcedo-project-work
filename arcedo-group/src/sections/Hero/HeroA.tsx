@@ -49,7 +49,7 @@ type Caption = { from: number; to: number; text: string; cut: number; line: stri
 const LINES = {
   rooftops: { text: 'Turning rooftops into power plants', cut: 2, line: 'Solar EPC, engineering consultancy and O&M from Arcedo Systems, for homes, communities and industry.' },
   campuses: { text: 'Powering campuses with clean energy', cut: 2, line: '500+ MW of solar, storage and EV charging for corporations, manufacturers and utilities.' },
-  inhouse: { text: 'Engineered and built in-house', cut: 2, line: 'Six clean energy companies, one group: we design, build, finance and run every system.' },
+  inhouse: { text: 'Engineered and built in-house', cut: 2, line: 'Seven clean energy companies, one group: we design, build, finance and run every system.' },
   parking: { text: 'Making every parking deck generate', cut: 2, line: 'Solar carports with DC fast EV charging and networks from Vigor EV.' },
   water: { text: 'Clean power, even on water', cut: 2, line: 'Floating solar, battery storage and microgrids that help organizations reach net zero.' },
 };
@@ -197,7 +197,7 @@ export function HeroA() {
 
   return (
     <section id="top" ref={section} aria-labelledby="hero-title" className={`hero relative isolate grid h-[100svh] min-h-[660px] grid-rows-[1fr_auto] bg-white text-white max-[899px]:h-auto max-[899px]:min-h-0 ${ready ? 'is-in' : ''}`}>
-      {/* STAGE: the drone showreel, and the clip's caption as the one headline (CleanMax-calm: nothing else on the film) */}
+      {/* STAGE: the drone showreel, and the clip's caption as the one headline (calm: nothing else on the film) */}
       <div ref={viewRef} className="relative isolate overflow-hidden bg-blue-deep max-[899px]:min-h-[64svh]">
         <video ref={video} key={`${variant}${mobile ? 'm' : 'd'}`} className="absolute inset-0 -z-10 h-full w-full object-cover" poster={film.poster}
           muted loop playsInline autoPlay={!reduced} preload="auto" aria-hidden="true" tabIndex={-1} disablePictureInPicture>
@@ -262,7 +262,7 @@ export function HeroA() {
           <div className="rv grid items-center gap-x-[clamp(24px,3vw,56px)] gap-y-5 py-[clamp(26px,4vh,44px)] min-[1100px]:grid-cols-[1fr_auto]" style={{ '--d': '700ms' } as React.CSSProperties}>
             <div className="border-l-2 border-sun pl-[clamp(16px,1.6vw,26px)]">
               <p className="max-w-[34ch] text-[clamp(1.2rem,0.95rem+0.85vw,1.7rem)] font-semibold [text-wrap:balance] leading-[1.25] tracking-[-0.015em] text-blue-deep">
-                Arcedo Group brings <span className="text-sun">six clean energy companies</span> together.
+                Arcedo Group brings <span className="text-sun">seven clean energy companies</span> together.
               </p>
               <p className="mt-2.5 max-w-[62ch] text-[clamp(0.95rem,0.9rem+0.18vw,1.05rem)] leading-[1.6] text-ink-soft [text-wrap:pretty]">
                 We design, build, finance and run the solar, storage and EV charging systems that help organizations cut carbon emissions and reach net zero.

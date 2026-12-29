@@ -70,7 +70,7 @@ const MOTES = [[8, 72, 0], [16, 40, 3.1], [27, 58, 1.4], [38, 30, 4.6], [47, 66,
 
 export function EnergyEcosystem() {
   return (
-    <section id="ecosystem" aria-labelledby="eco-title" className="eco-sun relative isolate overflow-hidden pb-[clamp(0px,1vw,8px)] text-ink">
+    <section id="ecosystem" aria-labelledby="eco-title" className="eco-sun relative isolate overflow-hidden pb-[clamp(0px,1vw,8px)] text-ink lg:flex lg:min-h-[calc(100svh-var(--header-h))] lg:flex-col">
       <Section />
     </section>
   );
@@ -88,7 +88,7 @@ function Section() {
         {MOTES.map(([l, t, d], i) => <span key={i} className="eco-mote" style={{ left: `${l}%`, top: `${t}%`, '--md': `${d}s` } as CSSProperties} />)}
       </div>
 
-      <div className="wrap relative pt-[clamp(48px,5vw,64px)] lg:pt-[clamp(20px,2.6vh,36px)]">
+      <div className="wrap relative pt-[clamp(48px,5vw,64px)] lg:my-auto lg:pt-[clamp(20px,2.6vh,36px)]">
         <div className="mx-auto max-w-[980px] text-center">
           <h2 id="eco-title" className="text-[clamp(2.1rem,1.3rem+2.6vw,3.5rem)] font-bold uppercase leading-[0.98] tracking-[-0.03em] text-blue-deep [text-wrap:balance] lg:whitespace-nowrap lg:text-[clamp(2rem,2.75vw,3.3rem)]">
             {INTRO.title[0]} <span className="eco-title-sun block lg:inline">{INTRO.title[1]}</span>
@@ -107,11 +107,12 @@ function Section() {
 /* desktop: the composition */
 function Stage() {
   return (
-    <div className="relative mx-auto mt-[clamp(8px,1.6vh,20px)] hidden lg:block"
+    <div className="relative mx-auto mt-[clamp(8px,1.6vh,20px)] hidden shrink-0 lg:block"
       style={{ aspectRatio: `${VB.w} / ${VB.h}`, width: `min(100% - 40px, 1640px, calc((100svh - var(--header-h) - 200px) * ${(VB.w / VB.h).toFixed(4)}))` }}>
-      {/* the sky above the horizon: swaying light rays from the sun */}
-      <div aria-hidden="true" className="eco-rays-clip eco-rays-pulse absolute inset-x-0 overflow-hidden" style={{ top: '-20%', height: `calc(${pct(HORIZON, VB.h)} + 20%)` }}>
-        <div className="eco-rays absolute" style={{ left: pct(SUN.x, VB.w), top: '100%' }} />
+      {/* the sky above the horizon: swaying light rays from the sun, across the full width of the screen (the sun is
+          centred, so the rays stay on it) */}
+      <div aria-hidden="true" className="eco-rays-clip eco-rays-pulse absolute overflow-hidden" style={{ left: 'calc(50% - 50vw)', width: '100vw', top: '-20%', height: `calc(${pct(HORIZON, VB.h)} + 20%)` }}>
+        <div className="eco-rays absolute" style={{ left: '50%', top: '100%' }} />
       </div>
 
       <svg viewBox={`0 0 ${VB.w} ${VB.h}`} aria-hidden="true" className="absolute inset-0 h-full w-full overflow-visible">

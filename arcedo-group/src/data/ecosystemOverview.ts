@@ -39,7 +39,7 @@ export const systemsSolutions: { n: string; title: string; detail: string; image
 export type FanState = { id: string; step: string; title: [string, string]; text?: string; line?: string; group?: number; drill?: boolean };
 /* worded exactly as the home page ecosystem block in Arcedo Group.html */
 export const fanStates: FanState[] = [
-  { id: 'overview', step: 'Arcedo Group', title: ['One group, one clean', 'energy ecosystem'], text: 'Six companies, each an expert in its field, work together so you can generate, store, use and recycle clean energy with one partner.', line: 'Powering businesses. Storing the future. Enabling mobility. Closing the loop.' },
+  { id: 'overview', step: 'Arcedo Group', title: ['One group, one clean', 'energy ecosystem'], text: 'Seven companies, each an expert in its field, work together so you can generate, store, use and recycle clean energy with one partner.', line: 'Powering businesses. Storing the future. Enabling mobility. Closing the loop.' },
   { id: 'g1', step: 'Arcedo Systems · Suryon', title: ['Powering businesses.', ''], group: 0 },
   { id: 'g2', step: 'Alt+ · Storen', title: ['Storing the future.', ''], group: 1 },
   { id: 'g3', step: 'Vigor EV · EcoLoop', title: ['Enabling mobility.', 'Closing the loop.'], group: 2 },

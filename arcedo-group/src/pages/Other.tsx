@@ -1,56 +1,20 @@
 import { useState } from 'react';
-import { CalendarDays, ChevronDown, Mail, MapPin } from 'lucide-react';
-import { Reveal, RevealHeading } from '../components/ui';
+import { CalendarDays, Mail, MapPin, Phone } from 'lucide-react';
+import { Arrow, Reveal, RevealHeading } from '../components/ui';
 import { Link } from '../router';
 import { assets, posOf, type AssetKey } from '../data/assets';
 import { clientLogos, contact } from '../data/content';
 import { LOGO_RATIO } from '../data/logoRatios';
 import { BzHead, BzHero, BzSection } from './biz';
-import { CtaButton, Faq, InquiryForm, InquirySection, PageHero, Section } from './kit';
+import { CtaButton, Faq, InquiryForm, InquirySection, PageHero, Section, SpamTrap } from './kit';
+import { sendLead, type LeadResult } from '../data/lead';
 
 /* Copy: "Arcedo Group.html" (global draft, Stage 9). Client notes ([CLIENT], [TBC]) are not shown;
    blanks the draft leaves open ([year], [client]) stay empty. */
 
 /* ---------------------------------------------------------------- /credentials/ */
-type Tag = 'Rooftop' | 'Ground-mounted' | 'Carports' | 'Floating' | 'Storage' | 'Consultancy';
-const TAGS: ('All' | Tag)[] = ['All', 'Rooftop', 'Ground-mounted', 'Carports', 'Floating', 'Storage', 'Consultancy'];
-const P = (capacity: string, client: string, location: string, year: string, tags: Tag[]) => ({ capacity, client, location, year, tags });
-const PROJECTS = [
-  P('44 MW ground-mounted', 'CME Energy Solutions', 'India', '2019', ['Ground-mounted']),
-  P('40 MWp ground-mounted, project management and quality control', 'Sattva Infra', 'India', '2026', ['Consultancy']),
-  P('25 MW ground-mounted', 'Greenko Energies', 'Telangana, India', '2018', ['Ground-mounted']),
-  P('24 MWp floating', 'Southern Petroleum Industrial Corporation', 'Tamil Nadu, India', '2019', ['Floating']),
-  P('11 MWp ground-mounted', 'Asian Fabtec', 'India', '2019', ['Ground-mounted']),
-  P('8 MW rooftop and ground-mounted', 'Kirloskar Oil Engines', 'India', '2022', ['Rooftop', 'Ground-mounted']),
-  P('8 MW ground-mounted', 'Amrutha Constructions', 'India', '2026', ['Ground-mounted']),
-  P('7 MWp ground-mounted', 'SK Metal Industries', 'Tamil Nadu, India', '2024', ['Ground-mounted']),
-  P('5.8 MWp rooftop, ground-mounted and carport', 'Capgemini', 'Mumbai, India', '', ['Rooftop', 'Ground-mounted', 'Carports']),
-  P('5 MW ground-mounted', 'MAX Infra', 'India', '2026', ['Ground-mounted']),
-  P('5 MW rooftop', 'Godrej Agrovet', 'India', '2022', ['Rooftop']),
-  P('4 MWh rack-mounted storage', 'Capgemini', 'Mumbai, India', '2023', ['Storage']),
-  P('3.6 MWp solar + 3.5 MWh storage', 'Capgemini', 'Mumbai, India', '2023', ['Storage']),
-  P('3 MWp ground-mounted', 'Multinational technology company', 'Karnataka, India', '2023', ['Ground-mounted']),
-  P('3 MWp container storage', 'Capgemini', 'Noida, India', '2023', ['Storage']),
-  P('2 MWp floating', 'Akshaya Patra Foundation', 'India', '2021 to 2026', ['Floating']),
-  P('2 MWp rooftop', 'Hindware', 'Karnataka, India', '2026', ['Rooftop']),
-  P('1.5 MWp ground-mounted', 'Nextpower', 'India', '2025', ['Ground-mounted']),
-  P('1 MWp ground-mounted', 'Dimo Technologies', 'Sri Lanka', '2022', ['Ground-mounted']),
-  P('850 kWp rooftop', 'IIT Tirupati', 'Andhra Pradesh, India', '2025', ['Rooftop']),
-  P('800 kWp rooftop', 'Statue of Equality', 'Hyderabad, India', '2026', ['Rooftop']),
-  P('750 kWp metal-sheet roof', 'Electronic City Metro Station', 'Bengaluru, India', '2022', ['Rooftop']),
-  P('700 kWp car-park deck', 'Multinational technology company', 'Kerala, India', '2019', ['Carports']),
-  P('650 kWp car-park deck', 'Multinational technology company', 'Hyderabad, India', '2018', ['Carports']),
-  P('600 kWp carports (two)', 'Capgemini', 'Hyderabad, India', '2021', ['Carports']),
-  P('550 kWp carport, ground-mounted and rooftop', 'Indian Oil Corporation', 'Odisha, India', '2026', ['Carports']),
-  P('500 kWp rooftop', 'Indian Oil Corporation', 'Haryana, India', '2026', ['Rooftop']),
-  P('500 kWp rooftop', 'Cyient DLM', 'India', '2026', ['Rooftop']),
-  P('400 kWp solar carport with EV charging', 'Capgemini', 'Mumbai, India', '2025', ['Carports']),
-  P('400 kWp rooftop', 'Blue Star', 'India', '2025', ['Rooftop']),
-  P('350 kWp rooftop', 'Phoenix Contact', 'India', '2021', ['Rooftop']),
-  P('500 kWh storage + 350 kWp solar', '', 'Saudi Arabia', '', ['Storage']),
-  P('130 kWp rooftop', 'Zedan Group', 'Saudi Arabia', '2022', ['Rooftop']),
-];
-const dash = (s: string) => s; // the draft leaves these blank (a client note), so the cell stays empty
+/* The full project list is no longer on the page: visitors ask for it with the form below, and api/lead.js emails it
+   (the list is in api/_projects.js). */
 
 const FEATURED: { image: AssetKey; title: string; meta: string; text: string }[] = [
   { image: 'credentialsFloating', title: '24 MWp floating solar', meta: 'Southern Petroleum Industrial Corporation · Tamil Nadu, India · 2019', text: 'Clean power on water, with no land needed.' },
@@ -128,59 +92,68 @@ function FeaturedProjects() {
   );
 }
 
-/* all projects: a filterable ledger, capacity first */
-function ProjectLedger() {
-  const [tag, setTag] = useState<(typeof TAGS)[number]>('All');
-  const [all, setAll] = useState(false);
-  const rows = PROJECTS.filter((p) => tag === 'All' || p.tags.includes(tag));
-  const LIMIT = 12;
-  const shown = all ? rows : rows.slice(0, LIMIT);
-  const count = (t: (typeof TAGS)[number]) => (t === 'All' ? PROJECTS.length : PROJECTS.filter((p) => p.tags.includes(t)).length);
+/* the project reference list on request: name, phone and email */
+function ProjectListRequest() {
+  const [err, setErr] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<LeadResult | null>(null);
+  const [sentTo, setSentTo] = useState('');
+  const field = 'mt-1.5 w-full rounded-xl border border-[rgba(153,192,249,.9)] bg-white px-4 py-3 text-[0.97rem] text-ink outline-none transition-colors focus:border-sun';
+  const hint = (k: string, t: string) => err[k] && <span className="mt-1 block text-[0.8rem] font-semibold text-sun-deep" role="alert">{t}</span>;
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (busy) return;
+    const d = new FormData(e.currentTarget);
+    const v = (k: string) => String(d.get(k) ?? '').trim();
+    const bad = { name: !v('name'), phone: v('phone').replace(/\D/g, '').length < 6, email: !/^\S+@\S+\.\S+$/.test(v('email')) };
+    setErr(bad);
+    if (Object.values(bad).some(Boolean)) return;
+    setBusy(true);
+    const r = await sendLead('project-list', { name: v('name'), phone: v('phone'), email: v('email'), website: v('website') },
+      { subject: 'Project reference list request', body: [`Name: ${v('name')}`, `Phone: ${v('phone')}`, `Email: ${v('email')}`, '', 'Please send me your project reference list.'].join('\n') });
+    setBusy(false);
+    setSentTo(v('email'));
+    setResult(r);
+  };
+
   return (
-    <section id="all-projects" aria-labelledby="pr-all" className="ab-sec scroll-mt-24 bg-[#F3F8FE]">
-      <div className="wrap">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <RevealHeading id="pr-all" className="h2" lines={[<>All <span className="text-sun">projects</span></>]} />
-          <p aria-live="polite" className="text-[0.92rem] text-ink-soft"><span className="num font-semibold text-blue-deep">{rows.length}</span> {rows.length === 1 ? 'project' : 'projects'}</p>
+    <section id="project-list" aria-labelledby="pr-list" className="ab-sec scroll-mt-24 bg-[#F3F8FE]">
+      <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-16">
+        <div>
+          <RevealHeading id="pr-list" className="h2" lines={['Get our project', <span className="text-sun">reference list</span>]} />
+          <Reveal delay={120}><p className="lead mt-5 max-w-[46ch] text-ink-soft">Leave your name, phone number and email, and we'll send you our full project reference list.</p></Reveal>
         </div>
-        <div role="group" aria-label="Filter by site type" className="pl-filters mt-8">
-          {TAGS.map((t) => (
-            <button key={t} type="button" aria-pressed={tag === t} onClick={() => { setTag(t); setAll(false); }} className="pl-filter">
-              {t}<span aria-hidden="true" className="num pl-count">{count(t)}</span>
-            </button>
-          ))}
-        </div>
-        {rows.length ? (
-          <>
-            <div className="pl mt-[clamp(24px,3vw,40px)]">
-              <div className="pl-head" aria-hidden="true"><span>Capacity</span><span>Type</span><span>Client</span><span>Location</span><span>Year</span></div>
-              <ul key={tag} aria-label={`${tag} projects`}>
-                {shown.map((p, i) => {
-                  const c = splitCapacity(p.capacity);
-                  return (
-                    <li key={p.capacity + p.client + p.location} className="pl-row" style={{ '--i': Math.min(i, 12) } as React.CSSProperties}>
-                      <p className="pl-cap"><span className="num">{c.n}</span><span className="pl-unit">{c.unit}</span></p>
-                      <p className="pl-type">{c.rest}</p>
-                      <p className="pl-client">{dash(p.client)}</p>
-                      <p className="pl-loc">{p.location}</p>
-                      <p className="num pl-year">{dash(p.year)}</p>
-                    </li>
-                  );
-                })}
-              </ul>
+        <Reveal delay={200}>
+          {result && result.status !== 'failed' ? (
+            <div role="status" className="rounded-[22px] bg-white p-8 ring-1 ring-[rgba(153,192,249,.6)]">
+              {result.status === 'sent' ? (
+                <>
+                  <p className="h3 text-ink">Thank you.</p>
+                  <p className="mt-3 text-ink-soft">{result.mailed ? `We've emailed our project reference list to ${sentTo}.` : "We'll email you our project reference list within one working day."}</p>
+                </>
+              ) : (
+                <>
+                  <p className="h3 text-ink">Your email is ready to send.</p>
+                  <p className="mt-3 text-ink-soft">We have opened your email app with your request written out to {contact.email}. Press send there and we'll email you our project reference list.</p>
+                  <button type="button" onClick={() => setResult(null)} className="link-u mt-5 font-semibold text-sun-deep">Edit my request</button>
+                </>
+              )}
             </div>
-            {rows.length > LIMIT && (
-              <div className="mt-8 flex justify-center">
-                <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all} className="group inline-flex items-center gap-3 rounded-full bg-blue-deep py-2 pl-6 pr-2 text-[0.92rem] font-semibold text-white transition-colors duration-300 hover:bg-blue">
-                  {all ? 'Show fewer projects' : `Show all ${rows.length} projects`}
-                  <span className={`grid h-9 w-9 place-items-center rounded-full bg-sun transition-transform duration-500 ${all ? 'rotate-180' : ''}`}><ChevronDown size={18} aria-hidden="true" /></span>
-                </button>
+          ) : (
+            <form noValidate onSubmit={submit} className="relative grid gap-4 rounded-[22px] bg-white p-[clamp(20px,2.4vw,32px)] shadow-[0_30px_60px_-40px_rgba(2,98,166,.5)] ring-1 ring-[rgba(153,192,249,.6)] sm:grid-cols-2">
+              <SpamTrap />
+              <label className="block text-[0.88rem] font-semibold text-ink sm:col-span-2">Your name<input name="name" autoComplete="name" className={field} aria-invalid={!!err.name} />{hint('name', 'Enter your name.')}</label>
+              <label className="block text-[0.88rem] font-semibold text-ink">Phone, with country code<input name="phone" type="tel" autoComplete="tel" className={field} aria-invalid={!!err.phone} />{hint('phone', 'Enter a phone number we can reach you on.')}</label>
+              <label className="block text-[0.88rem] font-semibold text-ink">Email<input name="email" type="email" autoComplete="email" className={field} aria-invalid={!!err.email} />{hint('email', 'Enter the email address to send the list to.')}</label>
+              <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
+                <button type="submit" className="btn" disabled={busy} aria-disabled={busy}><span>{busy ? 'Sending…' : 'Send me the list'}</span><Arrow /></button>
+                <p className="max-w-[44ch] text-[0.8rem] text-ink-soft">We don't share your details. See our <Link to="/privacy-policy/" className="font-semibold underline">privacy policy</Link>.</p>
+                {result?.status === 'failed' && <p role="alert" className="w-full text-[0.88rem] font-semibold text-sun-deep">We couldn't send your request. Please try again, or email <a className="underline" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>}
               </div>
-            )}
-          </>
-        ) : (
-          <p className="mt-8 text-ink-soft">No projects match these filters yet. Try another site type, or <Link to="/contact-us/" className="font-semibold underline">tell us about your project</Link>.</p>
-        )}
+            </form>
+          )}
+        </Reveal>
       </div>
     </section>
   );
@@ -189,13 +162,13 @@ function ProjectLedger() {
 export function ProjectsPage() {
   return (
     <>
-      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials (Projects)' }]} title="Proven on roofs, land," accent="water and car parks" image="credentialsTopBanner"
-        lead="Since 2016 we have delivered 500+ MW of clean energy for global corporations, manufacturers, institutions and utilities in five countries. Filter by type to see projects like yours."
+      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials' }]} title="Proven on roofs, land," accent="water and car parks" image="credentialsTopBanner"
+        lead="Since 2016 we have delivered 500+ MW of clean energy for global corporations, manufacturers, institutions and utilities in five countries."
         ctas={[{ label: 'Discuss a project like yours', to: '/contact-us/' }, { label: 'See certifications and awards', to: '/credentials/certifications/' }]}
         facts="500+ MW installed · 650+ MW engineering consultancy · 110+ MW under O&M" />
 
       <FeaturedProjects />
-      <ProjectLedger />
+      <ProjectListRequest />
 
       <section aria-labelledby="pr-clients" className="ab-sec bg-white">
         <div className="wrap">
@@ -246,7 +219,7 @@ const PQ_MAIL = 'mailto:info@arcedo.net?subject=Pre-qualification%20documents';
 export function CertificationsPage() {
   return (
     <>
-      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials (Projects)', to: '/credentials/' }, { label: 'Certifications and awards' }]} title="Certified to international" accent="standards" image="greenkoGround"
+      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials', to: '/credentials/' }, { label: 'Certifications and awards' }]} title="Certified to international" accent="standards" image="greenkoGround"
         lead="Our management systems, public-sector approvals and industry awards show how we work: safely, to quality standards and with care for the environment." />
 
       {/* ISO: four standards as one plate, the numbers set large */}
@@ -327,7 +300,7 @@ type NewsItem = { year: string; kind: string; text: string; img?: string; alt?: 
 const NEWS: NewsItem[] = [
   { year: '2026', kind: 'Milestone', text: 'Our developer portfolio reaches 5 MWp, on the way to our 100 MWp goal for 2028.', img: assets.newsDeveloper.src, alt: assets.newsDeveloper.alt },
   { year: '2025', kind: 'Project', text: 'A 400 kWp solar PV and EV charging dock goes live at Capgemini\'s Mumbai campus.', place: 'Mumbai' },
-  { year: '2024', kind: 'Expansion', text: 'Arcedo opens its UAE office in Business Bay, Dubai, to serve clients across the Gulf region.', place: 'Business Bay, Dubai' },
+  { year: '2024', kind: 'Expansion', text: 'Arcedo opens its UAE office in Dubai, to serve clients across the Gulf region.', place: 'Dubai' },
   { year: '2023', kind: 'Award', text: 'Arcedo wins the BESS Excellence Award from Solar Quarter for its battery storage work.', img: '/recognition/solarquarter-bess-2023.webp', alt: 'BESS Excellence Award, Solar Quarter, 2023' },
   { year: '2023', kind: 'Award', text: 'Arcedo is named EPC Company of the Year (Commercial) and Top Solar Contractor in India.', img: '/recognition/top-solar-contractors-2023.webp', alt: 'Top Solar Contractors India, 2023' },
 ];
@@ -385,7 +358,7 @@ export function NewsPage() {
       <BzSection id="insights" tone="paper">
         <div className="nw-ins">
           <div className="nw-ins-side">
-            <BzHead id="insights" title="" accent="Insights" intro="Articles from the current arcedo.net blog move here, refreshed for a global audience:" />
+            <BzHead id="insights" title="" accent="Insights" />
             <Reveal as="figure" className="nw-ins-fig"><img src={assets.newsInsights.src} alt={assets.newsInsights.alt} loading="lazy" /></Reveal>
           </div>
           <ol className="nw-list">
@@ -406,9 +379,10 @@ export function NewsPage() {
 /* ---------------------------------------------------------------- /contact-us/ */
 export function ContactPage() {
   const offices = [
-    { k: 'India (head office)', who: 'Arcedo Systems Pvt Ltd', addr: '3rd and 6th Floor, Trendz Techpark, Plot 543, Kakatiya Hills, Madhapur, Hyderabad, Telangana 500081, India', phone: contact.phone },
-    { k: 'United Arab Emirates', who: 'A S MENA Solar Energy Systems Installation LLC', addr: 'Office # 15, One Space, The Green Community, Dubai Investment Park, Dubai, UAE' },
-    { k: 'United States', who: 'Solar Semi Microgrid LLC', addr: '2905 Ashwell Court, Raleigh, NC 27603, USA' },
+    /* each office's own phone and email: India's are in; the UAE and USA ones are to come from Arcedo (until then the group email) */
+    { k: 'Head office · India', who: 'Arcedo Systems Pvt Ltd', addr: '3rd and 6th Floor, Trendz Techpark, Plot 543, Kakatiya Hills, Madhapur, Hyderabad, Telangana 500081, India', phone: contact.phone, phoneHref: contact.phoneHref, email: contact.email },
+    { k: 'Regional office · UAE', who: 'A S MENA Solar Energy Systems Installation LLC', addr: 'Office # 15, One Space, The Green Community, Dubai Investment Park, Dubai, UAE', phone: '', phoneHref: '', email: contact.email },
+    { k: 'Regional office · USA', who: 'Solar Semi Microgrid LLC', addr: '2905 Ashwell Court, Raleigh, NC 27603, USA', phone: '', phoneHref: '', email: contact.email },
   ];
   return (
     <>
@@ -423,25 +397,27 @@ export function ContactPage() {
         </div>
       </section>
 
-      <Section title="Our" accent="offices" intro="We serve projects and clients in India, the United Arab Emirates, Oman, Saudi Arabia and the United States from 8 offices.">
+      <Section title="Our" accent="offices" intro="We serve projects and clients in India, the United Arab Emirates, Oman, Saudi Arabia and the United States.">
         <ul className="grid gap-4 md:grid-cols-3">
           {offices.map((o, i) => (
             <Reveal as="li" key={o.k} delay={i * 100} className="rounded-[22px] bg-white p-7 ring-1 ring-[rgba(153,192,249,.6)]">
               <p className="text-[0.8rem] font-semibold text-[var(--sun-text)]">{o.k}</p>
-              <address className="mt-3 not-italic text-[0.95rem] leading-relaxed text-ink-soft"><strong className="text-ink">{o.who}</strong>, {o.addr}{o.phone && <> · <a href={contact.phoneHref} className="link-u font-semibold text-blue-deep">{o.phone}</a></>}</address>
+              <address className="mt-3 not-italic text-[0.95rem] leading-relaxed text-ink-soft">
+                <strong className="text-ink">{o.who}</strong>, {o.addr}
+                <span className="mt-4 grid gap-2 border-t border-[rgba(153,192,249,.6)] pt-4">
+                  {o.phone && <a href={o.phoneHref} className="flex items-center gap-2.5 font-semibold text-blue-deep"><Phone aria-hidden="true" size={16} className="shrink-0 text-sun-deep" /><span className="link-u">{o.phone}</span></a>}
+                  {o.email && <a href={`mailto:${o.email}`} className="flex items-center gap-2.5 font-semibold text-blue-deep"><Mail aria-hidden="true" size={16} className="shrink-0 text-sun-deep" /><span className="link-u">{o.email}</span></a>}
+                </span>
+              </address>
             </Reveal>
           ))}
         </ul>
-        <Reveal className="mt-6 flex flex-col gap-2 text-[0.98rem] text-ink-soft md:flex-row md:gap-10">
-          <p>Email: <a href={`mailto:${contact.email}`} className="font-semibold text-blue-deep underline">{contact.email}</a></p>
-          <p>Hours: Monday to Saturday, 9:30 am to 6:30 pm IST (India).</p>
-        </Reveal>
       </Section>
 
       <Section title="Frequently asked" accent="questions" tone="white">
         <Faq items={[
           { q: 'What happens after I send an inquiry?', a: 'The right team in our group reviews it and replies within one working day. For larger projects, we usually set up a call and, where needed, a site visit.' },
-          { q: 'Do I need to know which company in the group to contact?', a: 'No. Send one inquiry and we\'ll pass it to the right team, whether that\'s Arcedo Systems, Alt+, Suryon, Storen, Vigor EV or EcoLoop.' },
+          { q: 'Do I need to know which company in the group to contact?', a: 'No. Send one inquiry and we\'ll pass it to the right team, whether that\'s Arcedo Systems, Alt+, Suryon, Storen, A S MENA, Vigor EV or EcoLoop.' },
           { q: 'Which countries do you work in?', a: 'India, the UAE, Oman, Saudi Arabia and the USA. If your project is somewhere else, tell us about it and we\'ll let you know how we can help.' },
           { q: 'What information helps you reply quickly?', a: 'Your location, the type of site (roof, land, car park or water), your approximate energy use or project size and your timeline. For solar and storage projects, a recent electricity bill helps.' },
           { q: 'How do I apply for a job?', a: <>See the open roles on our <Link to="/know-us/careers/" className="font-semibold underline">careers page</Link>, or send your CV to info@arcedo.net with "Careers" in the subject line.</> },
@@ -463,6 +439,16 @@ function Plain({ title, accent, children }: { title: string; accent?: string; ch
         <Reveal delay={200} className="lead mt-8 space-y-4 text-ink-soft">{children}</Reveal>
       </div>
     </section>
+  );
+}
+
+/* Investor Relations: the tab is in place; its content is to come from Arcedo */
+export function InvestorRelationsPage() {
+  return (
+    <Plain title="Investor" accent="relations">
+      <p>Information for investors will be published here.</p>
+      <p>For investor inquiries, email <a href={`mailto:${contact.email}?subject=Investor%20relations`} className="font-semibold text-blue-deep underline">{contact.email}</a> with "Investor relations" in the subject line.</p>
+    </Plain>
   );
 }
 

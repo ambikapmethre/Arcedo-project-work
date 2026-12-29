@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { ChevronDown, Mail, Phone } from 'lucide-react';
 import { Arrow, Reveal, RevealHeading } from '../components/ui';
 import { Link } from '../router';
 import { assets, posOf, type AssetKey } from '../data/assets';
 import { contact } from '../data/content';
+import { REGIONS, sendLead, type LeadResult, type Region } from '../data/lead';
 
 /* =========================================================================================
  * Building blocks for the inner pages (sitemap: Know Us, Business Solutions, Credentials,
@@ -258,35 +259,81 @@ export function Callout({ children, tone = 'paper' }: { children: ReactNode; ton
  * --------------------------------------------------------------------------------------- */
 export const NEEDS = ['Solar EPC (commercial or utility)', 'Engineering consultancy', 'Operations and maintenance', 'Energy storage', 'Clean power purchase (PPA)', 'EV charging or franchise', 'Microgrid', 'Residential solar (India)', 'Recycling', 'Careers or other'];
 
+/** India / Middle East / USA: which team the inquiry goes to. A row of three radio buttons drawn as a switch. */
+export function RegionSwitch({ value, onChange, dark = false, compact = false, className = '' }: { value: Region; onChange: (r: Region) => void; dark?: boolean; compact?: boolean; className?: string }) {
+  const uid = useId();
+  const pills = (pad: string) => REGIONS.map((r) => (
+    <label key={r} className="relative">
+      <input type="radio" name="region" value={r} checked={value === r} onChange={() => onChange(r)} className="peer sr-only" />
+      <span className={`block cursor-pointer whitespace-nowrap rounded-full text-center font-semibold transition-colors duration-300 peer-checked:bg-sun peer-checked:text-blue-deep peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sun ${pad} ${dark ? 'text-white/80 hover:text-white' : 'text-blue-deep/75 hover:text-blue-deep'}`}>{r}</span>
+    </label>
+  ));
+  /* compact: the label beside the switch, one line high (the home page form) */
+  if (compact) return (
+    <div role="radiogroup" aria-labelledby={`${uid}-l`} className={`flex items-center gap-3 ${className}`}>
+      <span id={`${uid}-l`} className={`whitespace-nowrap text-[0.8rem] font-semibold ${dark ? 'text-white/80' : 'text-blue-deep/70'}`}>Your region</span>
+      <div className={`grid flex-1 grid-cols-3 gap-0.5 rounded-full p-[3px] sm:flex-none ${dark ? 'bg-white/10 ring-1 ring-white/25' : 'bg-white ring-1 ring-[rgba(153,192,249,.9)]'}`}>{pills('px-3 py-1 text-[0.8rem]')}</div>
+    </div>
+  );
+  return (
+    <fieldset className={className}>
+      <legend className={`text-[0.88rem] font-semibold ${dark ? 'text-white' : 'text-ink'}`}>Your region</legend>
+      <div className={`mt-1.5 grid grid-cols-3 gap-1 rounded-full p-1 ${dark ? 'bg-white/10 ring-1 ring-white/25' : 'bg-white ring-1 ring-[rgba(153,192,249,.9)]'}`}>{pills('px-2 py-2 text-[0.86rem]')}</div>
+    </fieldset>
+  );
+}
+
+/** A hidden field that only bots fill in; the endpoint drops any lead that has it. */
+export function SpamTrap() {
+  return <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />;
+}
+
 export function InquiryForm({ dark = false }: { dark?: boolean }) {
   const [err, setErr] = useState<Record<string, boolean>>({});
-  const [sent, setSent] = useState(false);
+  const [region, setRegion] = useState<Region>('India');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<LeadResult | null>(null);
   const field = `mt-1.5 w-full rounded-xl border px-4 py-3 text-[0.97rem] outline-none transition-colors focus:border-sun ${dark ? 'border-white/25 bg-white/10 text-white placeholder:text-white/50' : 'border-[rgba(153,192,249,.9)] bg-white text-ink'}`;
   const lab = `block text-[0.88rem] font-semibold ${dark ? 'text-white' : 'text-ink'}`;
   const hint = (k: string, t: string) => err[k] && <span className="mt-1 block text-[0.8rem] font-semibold text-sun" role="alert">{t}</span>;
 
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (busy) return;
     const d = new FormData(e.currentTarget);
     const v = (k: string) => String(d.get(k) ?? '').trim();
     const bad = { name: !v('name'), org: !v('org'), email: !/^\S+@\S+\.\S+$/.test(v('email')), need: !v('need') };
     setErr(bad);
     if (Object.values(bad).some(Boolean)) return;
-    const body = [`Name: ${v('name')}`, `Company or organization: ${v('org')}`, `Work email: ${v('email')}`, v('phone') && `Phone: ${v('phone')}`, `What I need: ${v('need')}`, v('msg') && `\nProject: ${v('msg')}`].filter(Boolean).join('\n');
-    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(`Inquiry: ${v('need')}`)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    const fields = { region, name: v('name'), org: v('org'), email: v('email'), phone: v('phone'), need: v('need'), msg: v('msg'), website: v('website') };
+    const body = [`Region: ${region}`, `Name: ${v('name')}`, `Company or organization: ${v('org')}`, `Work email: ${v('email')}`, v('phone') && `Phone: ${v('phone')}`, `What I need: ${v('need')}`, v('msg') && `\nProject: ${v('msg')}`].filter(Boolean).join('\n');
+    setBusy(true);
+    const r = await sendLead('inquiry', fields, { subject: `Inquiry (${region}): ${v('need')}`, body });
+    setBusy(false);
+    setResult(r);
   };
 
-  if (sent) return (
+  if (result && result.status !== 'failed') return (
     <div className={`rounded-[22px] p-8 ${dark ? 'bg-white/10' : 'bg-white ring-1 ring-[rgba(153,192,249,.6)]'}`} role="status">
-      <p className={`h3 ${dark ? 'text-white' : 'text-ink'}`}>Your email is ready to send.</p>
-      <p className={`mt-3 ${dark ? 'text-white/80' : 'text-ink-soft'}`}>We have opened your email app with your inquiry written out to {contact.email}. Press send there and the right team in our group will contact you. In a hurry? Call <a className="font-semibold underline" href={contact.phoneHref}>{contact.phone}</a>.</p>
-      <button type="button" onClick={() => setSent(false)} className="link-u mt-5 font-semibold text-sun">Edit my inquiry</button>
+      {result.status === 'sent' ? (
+        <>
+          <p className={`h3 ${dark ? 'text-white' : 'text-ink'}`}>Thank you. We have your inquiry.</p>
+          <p className={`mt-3 ${dark ? 'text-white/80' : 'text-ink-soft'}`}>The right team in our group will reply within one working day. In a hurry? Call <a className="font-semibold underline" href={contact.phoneHref}>{contact.phone}</a>.</p>
+        </>
+      ) : (
+        <>
+          <p className={`h3 ${dark ? 'text-white' : 'text-ink'}`}>Your email is ready to send.</p>
+          <p className={`mt-3 ${dark ? 'text-white/80' : 'text-ink-soft'}`}>We have opened your email app with your inquiry written out to {contact.email}. Press send there and the right team in our group will contact you. In a hurry? Call <a className="font-semibold underline" href={contact.phoneHref}>{contact.phone}</a>.</p>
+          <button type="button" onClick={() => setResult(null)} className="link-u mt-5 font-semibold text-sun">Edit my inquiry</button>
+        </>
+      )}
     </div>
   );
 
   return (
-    <form noValidate onSubmit={submit} className={`grid gap-4 rounded-[22px] p-[clamp(20px,2.4vw,32px)] sm:grid-cols-2 ${dark ? 'bg-white/[0.08] ring-1 ring-white/15 backdrop-blur' : 'bg-white ring-1 ring-[rgba(153,192,249,.6)] shadow-[0_30px_60px_-40px_rgba(2,98,166,.5)]'}`}>
+    <form noValidate onSubmit={submit} className={`relative grid gap-4 rounded-[22px] p-[clamp(20px,2.4vw,32px)] sm:grid-cols-2 ${dark ? 'bg-white/[0.08] ring-1 ring-white/15 backdrop-blur' : 'bg-white ring-1 ring-[rgba(153,192,249,.6)] shadow-[0_30px_60px_-40px_rgba(2,98,166,.5)]'}`}>
+      <SpamTrap />
+      <RegionSwitch value={region} onChange={setRegion} dark={dark} className="sm:col-span-2" />
       <label className={lab}>Your name<input name="name" autoComplete="name" className={field} aria-invalid={!!err.name} />{hint('name', 'Enter your name so we know who to ask for.')}</label>
       <label className={lab}>Company or organization<input name="org" autoComplete="organization" className={field} aria-invalid={!!err.org} />{hint('org', 'Enter your company or organization name.')}</label>
       <label className={lab}>Work email<input name="email" type="email" autoComplete="email" className={field} aria-invalid={!!err.email} />{hint('email', 'Enter an email address we can reply to.')}</label>
@@ -300,7 +347,8 @@ export function InquiryForm({ dark = false }: { dark?: boolean }) {
       </label>
       <label className={`${lab} sm:col-span-2`}>Your country and a few words about the project <span className="font-normal opacity-75">(optional)</span><textarea name="msg" rows={3} className={field} /></label>
       <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-        <button type="submit" className="btn"><span>Send inquiry</span><Arrow /></button>
+        <button type="submit" className="btn" disabled={busy} aria-disabled={busy}><span>{busy ? 'Sending…' : 'Send inquiry'}</span><Arrow /></button>
+        {result?.status === 'failed' && <p role="alert" className="w-full text-[0.88rem] font-semibold text-sun">We couldn't send your inquiry. Please try again, or call <a className="underline" href={contact.phoneHref}>{contact.phone}</a> or email <a className="underline" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>}
         <p className={`max-w-[44ch] text-[0.8rem] ${dark ? 'text-white/70' : 'text-ink-soft'}`}>We reply within one working day. We don't share your details. See our <Link to="/privacy-policy/" className="font-semibold underline">privacy policy</Link>.</p>
       </div>
     </form>

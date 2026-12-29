@@ -8,7 +8,6 @@ import { Cards, Figures, InquirySection, PageHero, Section, Split, Steps, Table,
 
 /* Copy: "Arcedo Group.html" (global draft, Stage 9), Know Us pages. Notes for the client ([CLIENT], [TBC]) are not shown. */
 
-const SOURCE = 'Figures from the Arcedo Group Profile, V6';
 const numbers = [
   { value: '10+', label: 'years' }, { value: '500+ MW', label: 'installed' }, { value: '650+ MW', label: 'engineering consultancy' },
   { value: '110+ MW', label: 'under O&M' }, { value: '300+', label: 'people' }, { value: '5', label: 'countries' },
@@ -17,7 +16,7 @@ const numbers = [
 /* ---------------------------------------------------------------- /know-us/ */
 /*
  * About Arcedo, laid out as an editorial page rather than a stack of identical blocks:
- *  who we are (statement + photograph) · our group (six logo cards) · vision and mission · Arcedo in numbers ·
+ *  who we are (statement + photograph) · our group (seven logo cards) · vision and mission · Arcedo in numbers ·
  *  our journey (vertical timeline beside a sticky heading) · where we work (photo panel with countries and offices) ·
  *  how we work (three numbered principles) · enquiry.
  * Every word is from the Know Us copy in "Arcedo Group.html" (as before); only the layout changed.
@@ -27,11 +26,12 @@ const GROUP = [
   { title: 'Alt+', text: 'Develops, owns and runs solar plants, and supplies the clean power they make.' },
   { title: 'Suryon', text: 'Rooftop solar for homes in India.' },
   { title: 'Storen', text: 'Battery energy storage and microgrids.' },
+  { title: 'A S MENA', text: 'Our UAE company, in Dubai Investment Park, Dubai.' },
   { title: 'Vigor EV', text: 'DC fast EV charging and charging networks.' },
   { title: 'EcoLoop', text: 'Recycling for end-of-life solar panels and batteries.' },
 ].map((c) => { const co = companies.find((x) => x.name === c.title)!; return { ...c, logo: co.logo, to: co.route, id: co.id }; });
 /* logo files' width / height; every logo gets the same visual weight */
-const LOGO_R: Record<string, number> = { 'arcedo-systems': 2.01, 'alt-plus': 2.22, suryon: 3.22, storen: 3.32, 'vigor-ev': 5.21, ecoloop: 1.42 };
+const LOGO_R: Record<string, number> = { 'arcedo-systems': 2.01, 'alt-plus': 2.22, suryon: 3.22, storen: 3.32, 'as-mena': 2.24, 'vigor-ev': 5.21, ecoloop: 1.42 };
 const logoSize = (id: string, K = 84, MW = 220, MH = 84): CSSProperties => {
   const r = LOGO_R[id] ?? 2;
   let w = K * Math.sqrt(r), h = K / Math.sqrt(r);
@@ -220,13 +220,13 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* OUR GROUP: six logo cards */}
+      {/* OUR GROUP: seven logo cards */}
       <section aria-labelledby="ab-group" className="ab-sec bg-[#F3F8FE]">
         <div className="wrap">
           <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
             <div>
               <AbHead id="ab-group" title="Our" accent="group" />
-              <Reveal delay={120}><p className="lead mt-5 max-w-[60ch] text-ink-soft">Arcedo Group is the parent of six companies. Each focuses on one part of the energy transition, and all of them share one engineering core.</p></Reveal>
+              <Reveal delay={120}><p className="lead mt-5 max-w-[60ch] text-ink-soft">Arcedo Group is the parent of seven companies. Each focuses on one part of the energy transition, and all of them share one engineering core.</p></Reveal>
             </div>
             <Reveal><Link to="/business-solutions/" className="group inline-flex items-center gap-3 rounded-full bg-blue-deep py-2 pl-6 pr-2 text-[0.92rem] font-semibold text-white transition-colors duration-300 hover:bg-blue">See all our businesses<span className="grid h-9 w-9 place-items-center rounded-full bg-sun transition-transform duration-500 group-hover:translate-x-1"><Arrow /></span></Link></Reveal>
           </div>
@@ -241,7 +241,7 @@ export function AboutPage() {
                   </div>
                   <p className="mt-2.5 text-[0.97rem] leading-relaxed text-ink-soft">{c.text}</p>
                   <Link to={c.to} className="mt-auto inline-flex items-center gap-2 pt-6 text-[0.92rem] font-semibold text-blue-deep after:absolute after:inset-0 after:rounded-[24px] after:content-['']">
-                    <span className="link-u">See {c.title}</span><span aria-hidden="true" className="text-sun transition-transform duration-300 group-hover:translate-x-1">→</span>
+                    <span className="link-u">{c.id === 'as-mena' ? 'Contact A S MENA' : `See ${c.title}`}</span><span aria-hidden="true" className="text-sun transition-transform duration-300 group-hover:translate-x-1">→</span>
                   </Link>
                 </div>
               </Reveal>
@@ -259,7 +259,6 @@ export function AboutPage() {
         <div className="wrap relative">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <AbHead id="ab-num" title="Arcedo in" accent="numbers" light />
-            <p className="text-[0.8rem] text-white/60">{SOURCE}</p>
           </div>
           <dl className="ab-bento mt-[clamp(32px,4vw,52px)]">
             {/* the headline figure, over a photograph of the work */}
@@ -334,7 +333,7 @@ export function AboutPage() {
             <div className="grid gap-10 p-[clamp(28px,4.4vw,72px)] lg:grid-cols-12">
               <div className="lg:col-span-7">
                 <AbHead id="ab-where" title="Where we" accent="work" light />
-                <p className="mt-6 max-w-[56ch] text-[1.05rem] leading-relaxed text-white/85">We have delivered projects and served clients in five countries: India, the United Arab Emirates, Oman, Saudi Arabia and the United States. Our 300+ people work from 8 offices, led from our head office in Hyderabad, with teams in Dubai and in Raleigh, North Carolina.</p>
+                <p className="mt-6 max-w-[56ch] text-[1.05rem] leading-relaxed text-white/85">We have delivered projects and served clients in five countries: India, the United Arab Emirates, Oman, Saudi Arabia and the United States. Our 300+ people are led from our head office in Hyderabad, with teams in Dubai and in Raleigh, North Carolina.</p>
                 <ul aria-label="Countries" className="mt-7 flex flex-wrap gap-2">
                   {COUNTRIES.map((c) => <li key={c} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[0.88rem] font-medium ring-1 ring-white/25 backdrop-blur-sm"><MapPin aria-hidden="true" size={14} className="text-sun" />{c}</li>)}
                 </ul>
@@ -387,7 +386,7 @@ export function AboutPage() {
 
 /* ---------------------------------------------------------------- /know-us/leadership/ */
 const founders = [
-  { initials: 'SV', photo: '/founders/sandeep-vangapalli.webp', light: true, name: 'Sandeep Vangapalli', role: 'Founder and CEO', cred: 'B.Tech and M.Tech, BITS Pilani · 15+ years in solar and clean energy', leads: 'Leads group strategy, growth, partnerships and investor relations', bio: 'Sandeep sets the direction for the group and its six companies. He keeps conversations with clients, partners and investors direct and regular, so everyone knows where the business and their projects stand.' },
+  { initials: 'SV', photo: '/founders/sandeep-vangapalli.webp', light: true, name: 'Sandeep Vangapalli', role: 'Founder and CEO', cred: 'B.Tech and M.Tech, BITS Pilani · 15+ years in solar and clean energy', leads: 'Leads group strategy, growth, partnerships and investor relations', bio: 'Sandeep sets the direction for the group and its seven companies. He keeps conversations with clients, partners and investors direct and regular, so everyone knows where the business and their projects stand.' },
   { initials: 'NR', photo: '/founders/navaneeth-rao-gannamaneni.webp', name: 'Navaneeth Rao Gannamaneni', role: 'Co-founder and COO', cred: 'B.Tech and MBA · 15+ years in solar and clean energy', leads: 'Leads project delivery, site operations, operations and maintenance, health and safety', bio: 'Navaneeth runs how our projects are delivered, from site mobilization to handover and long-term operations. He focuses on spotting risks early, so plants are built safely, on schedule and to specification as the group grows internationally.' },
   { initials: 'VK', photo: '', name: 'Vijay Kumar Gangaraju', role: 'Co-founder and CTO', cred: 'B.Tech and M.Tech · 15+ years in solar and clean energy', leads: 'Leads engineering, design and research and development', bio: 'Vijay leads the engineering behind every system we deliver, from energy modeling and design to newer formats such as floating solar, battery storage and microgrids. He works directly with design teams on complex sites.' },
   { initials: 'NR', photo: '/founders/nithilesh-reddy.webp', name: 'Nithilesh Reddy A', role: 'Co-founder and CMO', cred: 'B.Tech and MBA · 15+ years in solar and clean energy', leads: 'Leads brand, marketing and market strategy', bio: "Nithilesh tracks how energy buyers' needs are changing across markets. He shapes how the group and its companies present their work, from digital campaigns to industry and community engagement." },
@@ -546,7 +545,6 @@ export function SustainabilityPage() {
                 </Reveal>
               ))}
             </dl>
-            <p className="mt-8 text-[0.78rem] text-white/60">{SOURCE}</p>
           </div>
         </div>
       </section>
@@ -665,6 +663,22 @@ function LoopFigure() {
 }
 
 /* ---------------------------------------------------------------- /know-us/careers/ */
+/* Career opportunities: each role has an Apply link (an email with the role in the subject). A job-description
+   pop-up can be added per role once Arcedo sends the descriptions. */
+const ROLES: string[][] = [
+  ['Solar design engineer', 'Design and engineering', 'Hyderabad', ''],
+  ['Site engineer', 'Projects and construction', 'Project sites, India', ''],
+  ['O&M engineer', 'Operations and maintenance', 'Plant sites', ''],
+  ['Business development manager', 'Business development', 'Hyderabad or Dubai', ''],
+];
+function ApplyLink({ role }: { role: string }) {
+  return (
+    <a href={`mailto:info@arcedo.net?subject=${encodeURIComponent(`Careers: ${role}`)}`} aria-label={`Apply for ${role}`}
+      className="group inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-sun py-1.5 pl-4 pr-1.5 text-[0.85rem] font-semibold text-blue-deep transition-colors duration-300 hover:bg-blue-deep hover:text-white">
+      Apply<span className="grid h-7 w-7 place-items-center rounded-full bg-blue-deep text-white transition-transform duration-500 group-hover:translate-x-0.5"><Arrow /></span>
+    </a>
+  );
+}
 export function CareersPage() {
   return (
     <>
@@ -677,14 +691,14 @@ export function CareersPage() {
           { title: 'Work that cuts carbon', text: 'Every project you work on replaces fossil power with clean energy for a real client.' },
           { title: 'Hands-on from day one', text: 'Rooftop and ground-mounted solar, floating plants, solar car parks, battery storage and EV charging.' },
           { title: 'Learn from experienced engineers', text: 'Our founders and senior engineers each bring around 15 years in clean energy, and they still review designs and visit sites.' },
-          { title: 'Room to grow', text: 'Six companies and five countries give you options to move across technologies, roles and markets.' },
+          { title: 'Room to grow', text: 'Seven companies and five countries give you options to move across technologies, roles and markets.' },
           { title: 'Safety first', text: 'Every site runs to a written safety plan under ISO 45001, with an induction before anyone starts work.' },
         ]} />
       </Section>
 
       {/* the draft shows these figures without a heading */}
       <section aria-label="Arcedo in figures" className="bg-[#0262a6] py-[clamp(48px,6vw,88px)] text-white"><div className="wrap">
-        <Figures items={[{ value: '300+', label: 'people' }, { value: '5', label: 'countries' }, { value: '6', label: 'companies' }, { value: '500+', label: 'MW installed' }]} source={SOURCE} />
+        <Figures items={[{ value: '300+', label: 'people' }, { value: '5', label: 'countries' }, { value: '7', label: 'companies' }, { value: '500+', label: 'MW installed' }]} />
       </div></section>
 
       <Section title="Teams we" accent="hire for" tone="white">
@@ -705,13 +719,8 @@ export function CareersPage() {
         ]} />
       </Section>
 
-      <Section id="open-roles" title="Open" accent="roles" tone="white">
-        <Table caption="Open roles" head={['Role', 'Team', 'Location', 'Experience']} rows={[
-          ['Solar design engineer', 'Design and engineering', 'Hyderabad', ''],
-          ['Site engineer', 'Projects and construction', 'Project sites, India', ''],
-          ['O&M engineer', 'Operations and maintenance', 'Plant sites', ''],
-          ['Business development manager', 'Business development', 'Hyderabad or Dubai', ''],
-        ]} />
+      <Section id="open-roles" title="Career" accent="opportunities" tone="white">
+        <Table caption="Career opportunities" head={['Role', 'Team', 'Location', 'Experience', 'Apply']} rows={ROLES.map((r) => [...r, <ApplyLink key="apply" role={r[0]} />])} />
         <div className="mt-8"><Callout>No role that fits right now? Send your CV to <a href="mailto:info@arcedo.net?subject=Careers" className="font-semibold underline">info@arcedo.net</a> with "Careers" in the subject line, and we'll contact you when a suitable role opens.</Callout></div>
       </Section>
 

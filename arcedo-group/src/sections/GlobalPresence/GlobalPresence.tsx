@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { RevealHeading, Reveal } from '../../components/ui';
 import { SceneCanvas } from '../../components/three/SceneCanvas';
 import { useInView, useMediaQuery, useReducedMotion } from '../../hooks';
-import { offices, regions } from '../../data/content';
+import { indiaCounterShown, indiaCounterReady, offices, regions } from '../../data/content';
 import type { FootprintPoint } from '../../components/three/FootprintGlobe';
 
 const FootprintGlobe = lazy(() => import('../../components/three/FootprintGlobe').then((m) => ({ default: m.FootprintGlobe })));
@@ -12,30 +12,20 @@ const FootprintGlobe = lazy(() => import('../../components/three/FootprintGlobe'
  * The globe tours six stops on its own, one every few seconds (no scroll pin): first the Hyderabad head office on
  * its own, then the whole of India (official boundary), then the UAE, Oman, Saudi Arabia and the USA, then round again.
  * One orange arc at a time draws out from India to the country on show (none on the India stops). The left index
- * shows each country with its live local time; the globe turns to the selected country, tints it and
- * labels its marker inside a measured dial; the right column carries the office and project detail.
+ * shows each country; the globe turns to the selected country, tints it and
+ * labels its marker inside a measured dial; the right column carries the office and project detail (on the India stops,
+ * the India counter once its figures are in content.ts).
  * Rows and markers are clickable: a click jumps to that stop and the tour carries on from there. Reduced motion: no tour; tap a country.
  */
-type Meta = { iso: string; tz: string; label: string; office?: string; hub?: { city: string; role: string; since: string } };
+type Meta = { iso: string; label: string; office?: string; hub?: { city: string; role: string; since: string } };
 const META: Record<string, Meta> = {
-  india: { iso: '356', tz: 'Asia/Kolkata', label: 'Hyderabad · head office', office: 'hyderabad', hub: { city: 'Hyderabad', role: 'Head office', since: '2016' } },
-  uae: { iso: '784', tz: 'Asia/Dubai', label: 'Dubai · office', office: 'dubai', hub: { city: 'Dubai', role: 'Middle East office', since: '2024' } },
-  oman: { iso: '512', tz: 'Asia/Muscat', label: 'Oman' },
-  ksa: { iso: '682', tz: 'Asia/Riyadh', label: 'Saudi Arabia' },
-  usa: { iso: '840', tz: 'America/New_York', label: 'Raleigh · office', office: 'raleigh' },
+  india: { iso: '356', label: 'Hyderabad · head office', office: 'hyderabad', hub: { city: 'Hyderabad', role: 'Head office', since: '2016' } },
+  uae: { iso: '784', label: 'Dubai · office', office: 'dubai', hub: { city: 'Dubai', role: 'Middle East office', since: '2024' } },
+  oman: { iso: '512', label: 'Oman' },
+  ksa: { iso: '682', label: 'Saudi Arabia' },
+  usa: { iso: '840', label: 'Raleigh · office', office: 'raleigh' },
 };
 
-function useNow() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
-  return now;
-}
-const fmtTime = (d: Date, tz: string) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d);
-const fmtOffset = (d: Date, tz: string) => {
-  const s = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(d).find((p) => p.type === 'timeZoneName')?.value ?? '';
-  const m = s.match(/GMT([+-])(\d+)(?::(\d+))?/);
-  return m ? `UTC${m[1]}${m[2].padStart(2, '0')}:${(m[3] ?? '00').padStart(2, '0')}` : 'UTC';
-};
 /* simple flat flags for the 2 hubs */
 function Flag({ id }: { id: string }) {
   const cls = 'h-[18px] w-[27px] shrink-0 overflow-hidden rounded-[3px] ring-1 ring-white/20';
@@ -63,7 +53,6 @@ export function GlobalPresence() {
   const [viewRef, inView] = useInView<HTMLDivElement>('300px 0px');
   const [idx, setIdx] = useState(0);
   const [tick, setTick] = useState(0); // restarts the timer after a click
-  const now = useNow();
   const n = STEPS.length;
 
   const points = useMemo<FootprintPoint[]>(() => regions.map((r) => {
@@ -118,7 +107,6 @@ export function GlobalPresence() {
                     <Flag id={x.id} />
                     <span className={`text-[clamp(1.5rem,1.1rem+1vw,2.1rem)] font-bold leading-none tracking-[-0.02em] transition-colors duration-500 ${on ? 'text-white' : 'text-white/75'}`}>{x.name}</span>
                   </span>
-                  <span className="num text-[0.85rem] tabular-nums text-white/60">{fmtTime(now, META[x.id].tz).slice(0, 5)}</span>
                 </span>
                 <span className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.78rem] text-white/60">
                   <span className={`rounded-full px-2 py-0.5 font-semibold transition-colors duration-500 ${!india || hq ? 'bg-sun/15 text-sun' : 'bg-white/5 text-white/60'}`}>{h.role}</span>
@@ -154,7 +142,6 @@ export function GlobalPresence() {
                   {x.name}
                   <span className="text-[0.72rem] font-normal text-white/40">{x.status === 'office' ? 'Office' : 'Projects'}</span>
                 </span>
-                <span className="num text-[0.78rem] tabular-nums text-white/45">{fmtTime(now, META[x.id].tz).slice(0, 5)}</span>
               </button>
               {bar(i, on)}
             </li>
@@ -172,13 +159,18 @@ export function GlobalPresence() {
         <>
           <p className="num mt-5 text-[clamp(2rem,1.5rem+1.4vw,2.9rem)] font-bold leading-none tabular-nums tracking-[-0.03em] text-white">500<span className="text-sun">+ MW</span></p>
           <p className="mt-2 text-[0.74rem] text-white/50">Installed</p>
+          {indiaCounterReady && (
+            <dl aria-label="Arcedo in India" className="mt-5 grid gap-3" style={{ gridTemplateColumns: `repeat(${indiaCounterShown.length}, minmax(0, 1fr))` }}>
+              {indiaCounterShown.map((c) => (
+                <div key={c.label} className="flex flex-col-reverse justify-end">
+                  <dt className="mt-1 text-[0.7rem] leading-snug text-white/50">{c.label}</dt>
+                  <dd className="num text-[1.2rem] font-bold leading-none tabular-nums text-white">{c.value}{c.unit && <span className="text-sun"> {c.unit}</span>}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </>
-      ) : (
-        <>
-          <p className="num mt-5 text-[clamp(2rem,1.5rem+1.4vw,2.9rem)] font-bold leading-none tabular-nums tracking-[-0.03em] text-white/25">{fmtTime(now, m.tz)}</p>
-          <p className="mt-2 text-[0.74rem] text-white/50">Local time · {fmtOffset(now, m.tz)}</p>
-        </>
-      )}
+      ) : null}
       <div className="mt-5 border-t border-white/12 pt-5">
         <p className="max-w-[40ch] text-[0.95rem] leading-relaxed text-white/80">{hq ? 'Arcedo Group head office, in Madhapur, Hyderabad, Telangana.' : isIndia ? 'Projects across Maharashtra, Karnataka, Tamil Nadu, Telangana, Odisha, Kerala, Delhi NCR and more.' : r.note}</p>
         {office && !isIndia && (

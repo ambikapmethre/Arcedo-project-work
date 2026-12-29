@@ -7,7 +7,7 @@ import { useScrollTo } from '../components/motion/SmoothScroll';
 import { Faq } from './kit';
 import './biz.css';
 
-/* Business Solutions design system: shared by /business-solutions/ and its six company pages only.
+/* Business Solutions design system: shared by /business-solutions/ and its company pages only.
    Light editorial heroes (three compositions), a sticky in-page section bar, hairline lists instead of card grids,
    a process rail, an image-led explorer, data sheets, full-bleed image bands and a related-business rail. */
 
@@ -367,12 +367,14 @@ export const MENU: Record<string, string> = {
   'alt-plus': 'Clean power from solar plants we own and run',
   suryon: 'Rooftop solar for homes and communities',
   storen: 'Battery energy storage and microgrids',
+  'as-mena': 'Our UAE company, in Dubai',
   'vigor-ev': 'DC fast EV charging and networks',
   ecoloop: 'Recycling for solar panels and batteries',
 };
 
 export function BzRelated({ current }: { current: string }) {
-  const others = companies.filter((c) => c.id !== current && MENU[c.id]);
+  /* A S MENA has no page of its own yet, so it is not offered as a related business */
+  const others = companies.filter((c) => c.id !== current && c.id !== 'as-mena' && MENU[c.id]);
   return (
     <section aria-labelledby="bz-rel-t" className="bzs bzs--white bz-rel">
       <div className="wrap">

@@ -165,7 +165,7 @@ export function ProjectsPage() {
       <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Credentials' }]} title="Proven on roofs, land," accent="water and car parks" image="credentialsTopBanner"
         lead="Since 2016 we have delivered 500+ MW of clean energy for global corporations, manufacturers, institutions and utilities in five countries."
         ctas={[{ label: 'Discuss a project like yours', to: '/contact-us/' }, { label: 'See certifications and awards', to: '/credentials/certifications/' }]}
-        facts="500+ MW installed · 650+ MW engineering consultancy · 110+ MW under O&M" />
+        facts="500+ MW installed · 650+ MW engineering consultancy · 20+ MW under O&M" />
 
       <FeaturedProjects />
       <ProjectListRequest />

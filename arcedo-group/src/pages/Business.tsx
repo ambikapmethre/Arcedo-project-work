@@ -161,7 +161,7 @@ export function SolarEpcPage() {
       <BzHero crumbs={crumbs('Arcedo Systems')} logo={co('arcedo-systems').logo} logoAlt="Arcedo Systems" title="Solar plants engineered, built" accent="and kept performing" image="epcTopBanner" layout="wide"
         lead="Arcedo Systems is the group's solar engineering company. We develop, engineer, build and operate solar plants for businesses and utilities, with one in-house team from concept to commissioning and beyond."
         cta={{ label: 'Discuss your project', to: '#enquire' }} cta2={{ label: 'See solar projects', to: '/credentials/' }}
-        facts={[{ v: '500+ MW', l: 'installed' }, { v: '650+ MW', l: 'engineering consultancy' }, { v: '110+ MW', l: 'under O&M' }, { v: 'ISO', l: '9001, 14001 and 45001' }]} />
+        facts={[{ v: '500+ MW', l: 'installed' }, { v: '650+ MW', l: 'engineering consultancy' }, { v: '20+ MW', l: 'under O&M' }, { v: 'ISO', l: '9001, 14001 and 45001' }]} />
       <BzNav name="Arcedo Systems" items={[['services', 'What Arcedo Systems does'], ['sites', 'Solar for every kind of site'], ['epc', 'What EPC covers'], ['consultancy', 'Engineering consultancy'], ['om', 'Operations and maintenance'], ['why', 'Why work with Arcedo Systems'], ['projects', 'Selected projects'], ['faq', 'Frequently asked questions']]} />
 
       <BzSection id="services">
@@ -224,7 +224,7 @@ export function SolarEpcPage() {
 
       <BzBand id="om" image="epcOm">
         <h2 id="om-t" className="bz-h2">Operations and <span className="text-sun">maintenance</span></h2>
-        <p className="mt-5">We monitor, maintain and optimize solar and storage plants for their whole life, including plants built by other companies. 110+ MW of plants are under our care.</p>
+        <p className="mt-5">We monitor, maintain and optimize solar and storage plants for their whole life, including plants built by other companies. 20+ MW of plants are under our care.</p>
         <ul className="bz-om">
           <li><strong>Certified team</strong><span>Engineers and field technicians trained for preventive and corrective maintenance.</span></li>
           <li><strong>Well equipped</strong><span>Specialist service tools and spare parts on hand, so repairs don't wait.</span></li>

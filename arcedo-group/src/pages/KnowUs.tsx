@@ -10,7 +10,7 @@ import { Cards, Figures, InquirySection, PageHero, Section, Split, Steps, Table,
 
 const numbers = [
   { value: '10+', label: 'years' }, { value: '500+ MW', label: 'installed' }, { value: '650+ MW', label: 'engineering consultancy' },
-  { value: '110+ MW', label: 'under O&M' }, { value: '300+', label: 'people' }, { value: '5', label: 'countries' },
+  { value: '20+ MW', label: 'under O&M' }, { value: '300+', label: 'people' }, { value: '5', label: 'countries' },
 ];
 
 /* ---------------------------------------------------------------- /know-us/ */
@@ -71,7 +71,7 @@ const STAT = {
   ],
   countries: fig('countries'),
 };
-/* counts up once, the first time it is on screen ("500+ MW" → 0 … 500, "1.2K+" → 0.0 … 1.2); still under reduced motion */
+/* counts up once, the first time it is on screen ("500+ MW" → 0 … 500, "1.2K" → 0.0 … 1.2); still under reduced motion */
 function CountUp({ v }: { v: string }) {
   const m = v.match(/^(\d+(?:\.\d+)?)(.*)$/);
   const target = m ? parseFloat(m[1]) : 0;
@@ -179,7 +179,7 @@ export function AboutPage() {
       <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'About Arcedo' }]} title="Engineering a cleaner" accent="energy future" image="knowUsTopBanner"
         lead="Arcedo Group helps organizations decarbonize with clean energy that is designed, built, financed and run by one accountable team. Our journey started in 2016, and today we work in five countries."
         ctas={[{ label: 'Explore our solutions', to: '/business-solutions/' }, { label: 'Contact us', to: '/contact-us/' }]}
-        facts="500+ MW installed · 650+ MW engineering consultancy · 110+ MW under operations and maintenance" />
+        facts="500+ MW installed · 650+ MW engineering consultancy · 20+ MW under operations and maintenance" />
 
       {/* WHO WE ARE: the statement beside a layered photograph, then who we work for */}
       <section aria-labelledby="ab-who" className="ab-sec overflow-hidden bg-white">
@@ -490,7 +490,7 @@ export function LeadershipPage() {
  *  three steps of the safety plan) · documents for procurement (a panel listing what we can share).
  * Copy unchanged from "Arcedo Group.html"; the short labels (materials, safety steps, documents) are taken from it.
  */
-const IMPACT = [{ value: '500+', label: 'MW installed' }, { value: '1.2K+', label: 'GWh clean energy generated' }, { value: '1M+', label: 'tonnes of CO₂ emissions avoided' }];
+const IMPACT = [{ value: '500+', label: 'MW installed' }, { value: '1.2K', label: 'GWh clean energy generated' }, { value: '810K+', label: 'tonnes of CO₂ emissions avoided (estimated)' }];
 const ESG = [
   { k: 'E', title: 'Environment', text: 'Our environmental management system is certified to ISO 14001:2015, and we plan for end of life through recycling by our group company EcoLoop.', std: 'ISO 14001:2015' },
   { k: 'S', title: 'Social', text: 'Occupational health and safety is certified to ISO 45001:2018, and our approach to social responsibility is assessed against ISO 26000:2010.', std: 'ISO 45001:2018 · ISO 26000:2010' },

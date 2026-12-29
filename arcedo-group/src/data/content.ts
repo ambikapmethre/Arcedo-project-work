@@ -43,7 +43,7 @@ export type Stat = { value: number; prefix?: string; suffix: string; label: stri
 export const stats: Stat[] = [
   { value: 500, suffix: 'MW+', label: 'Installed capacity', context: 'Solar delivered across rooftop, ground-mount, carport and floating plants' },
   { value: 650, suffix: 'MW+', label: 'Engineering consultancy', context: 'Portfolio advised as engineering consultant' },
-  { value: 110, suffix: 'MW+', label: 'O&M portfolio', context: 'Assets under operations and maintenance' },
+  { value: 20, suffix: 'MW+', label: 'O&M portfolio', context: 'Assets under operations and maintenance' },
   { value: 10, suffix: '+ yrs', label: 'Experience', context: 'Building since 2016' },
   { value: 300, suffix: '+', label: 'Employees', context: 'Engineers, project teams and field technicians' },
   { value: 5, suffix: '', label: 'Countries', context: 'India, UAE, Oman, KSA and USA' },

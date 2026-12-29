@@ -115,7 +115,7 @@ export function GlobalPresence() {
               </button>
               {india && (
                 <button type="button" aria-pressed={isIndia} onClick={() => pick('india')}
-                  className={`-mt-1 block w-full px-[clamp(14px,2vh,20px)] pb-[clamp(12px,1.8vh,18px)] text-left text-[0.78rem] transition-colors duration-500 ${isIndia ? 'text-white' : 'text-white/55 hover:text-white/80'}`}>
+                  className={`-mt-1 block min-h-[44px] w-full px-[clamp(14px,2vh,20px)] pb-[clamp(12px,1.8vh,18px)] text-left text-[0.78rem] transition-colors duration-500 ${isIndia ? 'text-white' : 'text-white/55 hover:text-white/80'}`}>
                   <span className={`rounded-full px-2 py-0.5 font-semibold transition-colors duration-500 ${isIndia ? 'bg-sun/15 text-sun' : 'bg-white/5'}`}>Projects</span>
                   <span className="ml-2">Across India</span>
                 </button>
@@ -163,7 +163,7 @@ export function GlobalPresence() {
             <dl aria-label="Arcedo in India" className="mt-5 grid gap-3" style={{ gridTemplateColumns: `repeat(${indiaCounterShown.length}, minmax(0, 1fr))` }}>
               {indiaCounterShown.map((c) => (
                 <div key={c.label} className="flex flex-col-reverse justify-end">
-                  <dt className="mt-1 text-[0.7rem] leading-snug text-white/50">{c.label}</dt>
+                  <dt className="mt-1 text-[0.75rem] leading-snug text-white/60">{c.label}</dt>
                   <dd className="num text-[1.2rem] font-bold leading-none tabular-nums text-white">{c.value}{c.unit && <span className="text-sun"> {c.unit}</span>}</dd>
                 </div>
               ))}
@@ -195,7 +195,7 @@ export function GlobalPresence() {
         <line x1="100" y1="0" x2="100" y2="9" stroke="#fe9732" strokeWidth="0.6" />
       </svg>
       <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-[130%] whitespace-nowrap text-center">
-        <p className="num text-[0.7rem] tabular-nums tracking-[0.04em] text-white/70">{coord(shown.lat, shown.lon)}</p>
+        <p className="num text-[0.75rem] tabular-nums tracking-[0.04em] text-white/70">{coord(shown.lat, shown.lon)}</p>
       </div>
       <div className="absolute inset-[7%] overflow-hidden rounded-full [clip-path:circle(50%)]">
         <SceneCanvas className="absolute inset-0" active={inView} mode="dusk" camera={{ position: [0, 0, 6.2], fov: 38, near: 0.1, far: 50 }}
@@ -208,7 +208,7 @@ export function GlobalPresence() {
         </SceneCanvas>
         {/* round mask edge: canvas background matches the section so the square never shows */}
       </div>
-      <p className="absolute bottom-[1%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[0.7rem] text-white/40">Drag to rotate</p>
+      <p className="absolute bottom-[1%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[0.75rem] text-white/50">Drag to rotate</p>
     </div>
   );
 

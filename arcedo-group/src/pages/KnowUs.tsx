@@ -342,7 +342,7 @@ export function AboutPage() {
               <div className="flex flex-col justify-end gap-3 lg:col-span-5">
                 <dl className="grid grid-cols-2 gap-3">
                   <div className="rounded-[20px] bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur-md"><dd className="num text-[2.4rem] font-bold leading-none">300+</dd><dt className="mt-2 text-[0.88rem] text-white/80">people</dt></div>
-                  <div className="rounded-[20px] bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur-md"><dd className="num text-[2.4rem] font-bold leading-none">8</dd><dt className="mt-2 text-[0.88rem] text-white/80">offices</dt></div>
+                  <div className="rounded-[20px] bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur-md"><dd className="num text-[2.4rem] font-bold leading-none">3</dd><dt className="mt-2 text-[0.88rem] text-white/80">offices</dt></div>
                 </dl>
                 <ul className="grid gap-2">
                   {OFFICES.map((o) => (

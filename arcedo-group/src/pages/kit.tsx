@@ -262,8 +262,8 @@ export const NEEDS = ['Solar EPC (commercial or utility)', 'Engineering consulta
 /** India / Middle East / USA: which team the inquiry goes to. A row of three radio buttons drawn as a switch. */
 export function RegionSwitch({ value, onChange, dark = false, compact = false, className = '' }: { value: Region; onChange: (r: Region) => void; dark?: boolean; compact?: boolean; className?: string }) {
   const uid = useId();
-  const pills = (pad: string) => REGIONS.map((r) => (
-    <label key={r} className="relative">
+  const pills = (pad: string, cell = 'relative') => REGIONS.map((r) => (
+    <label key={r} className={cell}>
       <input type="radio" name="region" value={r} checked={value === r} onChange={() => onChange(r)} className="peer sr-only" />
       <span className={`block cursor-pointer whitespace-nowrap rounded-full text-center font-semibold transition-colors duration-300 peer-checked:bg-sun peer-checked:text-blue-deep peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sun ${pad} ${dark ? 'text-white/80 hover:text-white' : 'text-blue-deep/75 hover:text-blue-deep'}`}>{r}</span>
     </label>
@@ -272,7 +272,7 @@ export function RegionSwitch({ value, onChange, dark = false, compact = false, c
   if (compact) return (
     <div role="radiogroup" aria-labelledby={`${uid}-l`} className={`flex items-center gap-3 ${className}`}>
       <span id={`${uid}-l`} className={`whitespace-nowrap text-[0.8rem] font-semibold ${dark ? 'text-white/80' : 'text-blue-deep/70'}`}>Your region</span>
-      <div className={`grid flex-1 grid-cols-3 gap-0.5 rounded-full p-[3px] sm:flex-none ${dark ? 'bg-white/10 ring-1 ring-white/25' : 'bg-white ring-1 ring-[rgba(153,192,249,.9)]'}`}>{pills('px-3 py-1 text-[0.8rem]')}</div>
+      <div className={`flex min-w-0 flex-1 gap-0.5 rounded-full p-[3px] sm:flex-none ${dark ? 'bg-white/10 ring-1 ring-white/25' : 'bg-white ring-1 ring-[rgba(153,192,249,.9)]'}`}>{pills('px-2.5 py-1.5 text-[0.8rem] sm:px-3', 'relative flex-auto')}</div>
     </div>
   );
   return (

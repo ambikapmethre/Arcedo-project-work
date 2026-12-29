@@ -373,8 +373,8 @@ export const MENU: Record<string, string> = {
 };
 
 export function BzRelated({ current }: { current: string }) {
-  /* A S MENA has no page of its own yet, so it is not offered as a related business */
-  const others = companies.filter((c) => c.id !== current && c.id !== 'as-mena' && MENU[c.id]);
+  /* A S MENA has no page of its own yet, so its card links to Contact Us (its route) */
+  const others = companies.filter((c) => c.id !== current && MENU[c.id]);
   return (
     <section aria-labelledby="bz-rel-t" className="bzs bzs--white bz-rel">
       <div className="wrap">

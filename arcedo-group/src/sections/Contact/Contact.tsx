@@ -65,7 +65,7 @@ export function Contact() {
               <dl aria-label="Arcedo in India" className="mt-6 grid divide-x divide-white/20 border-t border-white/20 pt-5" style={{ gridTemplateColumns: `repeat(${indiaCounterShown.length}, minmax(0, 1fr))` }}>
                 {indiaCounterShown.map((c) => (
                   <div key={c.label} className="flex flex-col-reverse justify-end px-3 first:pl-0 last:pr-0">
-                    <dt className="mt-1.5 text-[0.7rem] leading-snug text-white/75">{c.label}</dt>
+                    <dt className="mt-1.5 text-[0.75rem] leading-snug text-white/75">{c.label}</dt>
                     <dd className="text-[1.45rem] font-semibold leading-none tabular-nums">{c.value}{c.unit && <span className="text-[0.75em] text-sun"> {c.unit}</span>}</dd>
                   </div>
                 ))}

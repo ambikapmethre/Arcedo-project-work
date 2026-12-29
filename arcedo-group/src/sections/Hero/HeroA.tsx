@@ -228,10 +228,10 @@ export function HeroA() {
 
         {/* the film switch (Video 1 / Video 2) and the scene marker: which of the five clips is playing */}
         <div className="wrap rv absolute inset-x-0 bottom-[clamp(22px,3.4vh,34px)] flex items-center justify-between gap-3 min-[900px]:justify-end min-[900px]:gap-6 max-[899px]:bottom-14" style={{ '--d': '900ms' } as React.CSSProperties}>
-          <div role="group" aria-label="Hero video" className="flex gap-1 rounded-full border border-white/25 bg-black/25 p-1 backdrop-blur-sm">
+          <div role="group" aria-label="Hero video" className="flex shrink-0 gap-1 rounded-full border border-white/25 bg-black/25 p-1 backdrop-blur-sm">
             {([1, 2] as const).map((n) => (
               <button key={n} type="button" aria-pressed={variant === n} onClick={() => setVariant(n)}
-                className={`rounded-full px-[clamp(12px,1.2vw,16px)] py-1.5 text-[0.72rem] font-semibold tracking-[0.08em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${variant === n ? 'bg-sun text-blue-deep' : 'text-white/85 hover:bg-white/15 hover:text-white'}`}>
+                className={`min-h-[36px] whitespace-nowrap rounded-full px-[clamp(12px,1.2vw,16px)] py-1.5 text-[0.72rem] font-semibold tracking-[0.08em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${variant === n ? 'bg-sun text-blue-deep' : 'text-white/85 hover:bg-white/15 hover:text-white'}`}>
                 Video {n}
               </button>
             ))}

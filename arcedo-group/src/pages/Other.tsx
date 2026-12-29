@@ -404,9 +404,9 @@ export function ContactPage() {
               <p className="text-[0.8rem] font-semibold text-[var(--sun-text)]">{o.k}</p>
               <address className="mt-3 not-italic text-[0.95rem] leading-relaxed text-ink-soft">
                 <strong className="text-ink">{o.who}</strong>, {o.addr}
-                <span className="mt-4 grid gap-2 border-t border-[rgba(153,192,249,.6)] pt-4">
-                  {o.phone && <a href={o.phoneHref} className="flex items-center gap-2.5 font-semibold text-blue-deep"><Phone aria-hidden="true" size={16} className="shrink-0 text-sun-deep" /><span className="link-u">{o.phone}</span></a>}
-                  {o.email && <a href={`mailto:${o.email}`} className="flex items-center gap-2.5 font-semibold text-blue-deep"><Mail aria-hidden="true" size={16} className="shrink-0 text-sun-deep" /><span className="link-u">{o.email}</span></a>}
+                <span className="mt-4 grid border-t border-[rgba(153,192,249,.6)] pt-2">
+                  {o.phone && <a href={o.phoneHref} className="flex min-h-[44px] items-center gap-2.5 font-semibold text-blue-deep"><Phone aria-hidden="true" size={16} className="shrink-0 text-sun-deep" /><span className="link-u">{o.phone}</span></a>}
+                  {o.email && <a href={`mailto:${o.email}`} className="flex min-h-[44px] items-center gap-2.5 font-semibold text-blue-deep"><Mail aria-hidden="true" size={16} className="shrink-0 text-sun-deep" /><span className="link-u">{o.email}</span></a>}
                 </span>
               </address>
             </Reveal>

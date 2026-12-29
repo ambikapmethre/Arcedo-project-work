@@ -193,7 +193,7 @@ img { display: block; max-width: 100%; }
 
 
 /* global footprint (06) */
-.gfp-label { transform: translate(12px, -50%); white-space: nowrap; font-size: .68rem; font-weight: 500; color: rgba(255,255,255,.62);
+.gfp-label { transform: translate(12px, -50%); white-space: nowrap; font-size: .75rem; font-weight: 500; color: rgba(255,255,255,.62);
   padding: 3px 8px; border-left: 1px solid rgba(255,255,255,.25); letter-spacing: .01em; }
 .gfp-label[data-flip] { transform: translate(calc(-100% - 12px), -50%); border-left: 0; border-right: 1px solid rgba(255,255,255,.25); }
 .gfp-label[data-flip][data-on] { border-right: 2px solid #fe9732; }
@@ -1176,3 +1176,25 @@ button:hover > .jc-node { transform: scale(1.1); border-color: #fff; }
 .brand-fill { background: radial-gradient(60% 55% at 85% 15%, rgba(254, 151, 50, .28), rgba(254, 151, 50, 0) 70%), linear-gradient(150deg, #0B79BF 0%, #0262A6 75%); }
 /* how we work: a short brand strip in place of the photographs */
 .ab-pr-img:has(.brand-fill) { aspect-ratio: auto; height: 84px; }
+
+/* ───── mobile and tablet polish ───── */
+@media (max-width: 767px) {
+  /* the widening photo bands start full-width on phones, so text never meets a clipped edge */
+  .xp { clip-path: none; }
+  .xp-img { transform: none; }
+  /* About · Arcedo in numbers: the headline figure without a tall empty card */
+  .ab-stat--hero { min-height: 220px; }
+  /* tables shown as cards: the Apply button needs no "Apply" label above it */
+  .kt td[data-label="Apply"]::before { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* tablets: small uppercase labels no smaller than about 11.5px, as on phones */
+  .label, .text-\[0\.62rem\], .text-\[0\.66rem\] { font-size: .72rem !important; }
+}
+@media (pointer: coarse) {
+  /* touch screens of any width (tablets too): footer links and contacts about 40px tall, short ones 44px wide */
+  .ft-list.space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0; }
+  footer .ft-link { padding-block: 9px; min-width: 44px; }
+  .ft-contact { padding-block: 8px; }
+  nav[aria-label="Breadcrumb"] a { display: inline-block; padding-block: 11px; margin-block: -11px; }
+}

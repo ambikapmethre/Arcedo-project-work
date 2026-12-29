@@ -69,7 +69,7 @@ function GroupExplorer() {
 
 const STAGE_IMG: AssetKey[] = ['bsGenerate', 'bsStoreUse', 'bsRenew'];
 const STAGES: { k: string; text: string; ids: string[] }[] = [
-  { k: 'Generate', text: 'Arcedo Systems builds solar for businesses and utilities, Alt+ supplies clean power from plants it owns, and Suryon brings solar to homes.', ids: ['arcedo-systems', 'alt-plus', 'suryon'] },
+  { k: 'Generate', text: 'Arcedo Systems builds solar for businesses and utilities, A S MENA installs solar in the UAE, Alt+ supplies clean power from plants it owns, and Suryon brings solar to homes.', ids: ['arcedo-systems', 'as-mena', 'alt-plus', 'suryon'] },
   { k: 'Store and use', text: 'Storen stores clean power and keeps sites running, and Vigor EV puts it into electric vehicles.', ids: ['storen', 'vigor-ev'] },
   { k: 'Renew', text: 'EcoLoop recovers materials from panels and batteries at the end of their life.', ids: ['ecoloop'] },
 ];

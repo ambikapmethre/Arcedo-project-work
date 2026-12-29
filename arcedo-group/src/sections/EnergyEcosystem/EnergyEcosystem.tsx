@@ -264,7 +264,7 @@ function Stacked() {
         </svg>
         <div className="absolute bottom-[7%] left-1/2 flex -translate-x-1/2 flex-col items-center">
           <img src="/brand-group.webp" alt="Arcedo Group" className="h-[clamp(28px,8.5vw,48px)] w-auto" />
-          <span className="mt-1 flex items-center gap-2 text-[clamp(0.66rem,2.6vw,0.85rem)] font-semibold tracking-[0.18em] text-blue-deep"><span aria-hidden="true" className="h-[2px] w-6 bg-sun" />GROUP<span aria-hidden="true" className="h-[2px] w-6 bg-sun" /></span>
+          <span className="mt-1 flex items-center gap-2 text-[clamp(0.75rem,2.6vw,0.85rem)] font-semibold tracking-[0.18em] text-blue-deep"><span aria-hidden="true" className="h-[2px] w-6 bg-sun" />GROUP<span aria-hidden="true" className="h-[2px] w-6 bg-sun" /></span>
         </div>
       </div>
     </div>
